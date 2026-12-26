@@ -8,7 +8,12 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     database_url: str = "sqlite+aiosqlite:///./kino_bot.db"
     dev_mode: bool = False
-    min_votes_required: int = 4
+
+    min_friends_to_unlock_duels: int = 4
+    min_friends_for_inviter_duel: int = 2
+    reveal_stars_price: int = 5
+    reveal_invites_required: int = 5
+    vip_free_telegram_ids: list[int] = [5021541734]
 
     model_config = SettingsConfigDict(
         env_file=".env",

@@ -1,14 +1,14 @@
-from aiogram import Bot, Dispatcher, Router
+from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.filters import Command, CommandStart
 from aiogram.filters.command import CommandObject
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, PreCheckoutQuery, WebAppInfo
 from sqlalchemy import func, select
 
 from app.config import settings
 from app.database import async_session_maker
-from app.models import AIResult, Referral, SelfQuiz, User
+from app.models import DuelMatch, PlayerProfile, RevealPurchase
 
 router = Router()
 
@@ -16,17 +16,56 @@ router = Router()
 @router.message(Command("stats"))
 async def cmd_stats(message: Message) -> None:
     async with async_session_maker() as db:
-        users_count = int((await db.execute(select(func.count(User.id)))).scalar_one() or 0)
-        quizzes_count = int((await db.execute(select(func.count(SelfQuiz.id)))).scalar_one() or 0)
-        referrals_count = int((await db.execute(select(func.count(Referral.id)))).scalar_one() or 0)
-        results_count = int((await db.execute(select(func.count(AIResult.id)))).scalar_one() or 0)
+        players_count = int((await db.execute(select(func.count(PlayerProfile.id)))).scalar_one() or 0)
+        duels_count = int((await db.execute(select(func.count(DuelMatch.id)))).scalar_one() or 0)
+        reveals_count = int((await db.execute(select(func.count(RevealPurchase.id)))).scalar_one() or 0)
 
     await message.answer(
-        "📊 <b>KinoHero Jonli Statistika</b>\n\n"
-        f"👤 Jami o‘yinchilar: <b>{users_count}</b> ta\n"
-        f"📝 Test topshirganlar: <b>{quizzes_count}</b> ta\n"
-        f"🤝 Taklif orqali kirganlar: <b>{referrals_count}</b> ta\n"
-        f"🎬 Ochilgan AI natijalar: <b>{results_count}</b> ta"
+        "📊 <b>KinoHero Duel Statistika</b>\n\n"
+        f"👤 Jami o‘yinchilar: <b>{players_count}</b> ta\n"
+        f"⚔️ Yaratilgan duellar: <b>{duels_count}</b> ta\n"
+        f"⭐ 5 Stars to‘lovlar: <b>{reveals_count}</b> ta"
+    )
+
+
+@router.pre_checkout_query()
+async def handle_pre_checkout(pre_checkout_query: PreCheckoutQuery) -> None:
+    await pre_checkout_query.answer(ok=True)
+
+
+@router.message(F.successful_payment)
+async def handle_successful_payment(message: Message) -> None:
+    payment = message.successful_payment
+    if not payment or not message.from_user:
+        return
+
+    duel_id: int | None = None
+    parts = (payment.invoice_payload or "").split(":")
+    if len(parts) == 3 and parts[2].isdigit():
+        duel_id = int(parts[2])
+
+    async with async_session_maker() as db:
+        exists = (
+            await db.execute(
+                select(RevealPurchase.id).where(
+                    RevealPurchase.charge_id == payment.telegram_payment_charge_id
+                )
+            )
+        ).scalar_one_or_none()
+        if not exists:
+            db.add(
+                RevealPurchase(
+                    telegram_id=message.from_user.id,
+                    duel_id=duel_id,
+                    charge_id=payment.telegram_payment_charge_id,
+                    used=False,
+                )
+            )
+            await db.commit()
+
+    await message.answer(
+        "✅ <b>To‘lov muvaffaqiyatli qabul qilindi!</b>\n"
+        "Endi Mini App'da do‘stingiz kimligini ochishingiz mumkin 👀"
     )
 
 
@@ -43,19 +82,19 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
         inline_keyboard=[
             [
                 InlineKeyboardButton(
-                    text="🎬 O‘yinni boshlash",
+                    text="⚔️ O‘yinni boshlash",
                     web_app=WebAppInfo(url=webapp_url),
                 )
             ]
         ]
     )
     await message.answer(
-        "🎭 <b>Qaysi mashhur kino qahramonisan?</b>\n\n"
-        "1️⃣ Ismingni kirit va o‘zing haqingda <b>7 ta qiziqarli savolga</b> javob ber.\n"
-        "2️⃣ Havolangni <b>4 ta do‘stingga</b> yubor (ular ham o‘z testini o‘ynashadi).\n"
-        "3️⃣ 4 ta do‘sting o‘yinga qo‘shilgach, AI seni qaysi kino qahramoni ekaningni va "
-        "<b>Kino Afishangni</b> ochib beradi!\n\n"
-        "👇 Tayyormisan? Unda boshladik:",
+        "🎬 <b>Do‘sting bilan qaysi kino dueliga o‘xshaysiz?</b>\n\n"
+        "1️⃣ Ismingni yoz, jinsingni tanla va <b>7 ta qiziqarli savolga</b> javob ber.\n"
+        "2️⃣ Havolangni do‘stlaringga yubor.\n"
+        "3️⃣ Do‘stlaring ham kirib o‘ynagach, AI sizlarni mashhur kino duellariga "
+        "(<i>Tom va Jerri, Janob va Xonim Smit, Temir Odam vs Kapitan Amerika</i>) moslab beradi!\n\n"
+        "👇 Tayyormisan? Boshladik:",
         reply_markup=keyboard,
     )
 

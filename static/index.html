@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KinoHero — Qaysi kino qahramonisan?</title>
+  <title>KinoHero — Kino Duellari</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -27,17 +27,12 @@
             floatSlow: {
               '0%, 100%': { transform: 'translateY(0px)' },
               '50%': { transform: 'translateY(-6px)' },
-            },
-            cinemaPulse: {
-              '0%, 100%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.5)' },
-              '50%': { boxShadow: '0 0 28px 8px rgba(225, 29, 72, 0.6)' },
             }
           },
           animation: {
             'fade-slide': 'fadeSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards',
             'marquee': 'marquee 18s linear infinite',
             'float-slow': 'floatSlow 3s ease-in-out infinite',
-            'cinema-pulse': 'cinemaPulse 2s infinite',
           }
         }
       }
@@ -65,7 +60,6 @@
 </head>
 <body class="min-h-screen bg-stone-50 text-stone-900 dark:bg-neutral-950 dark:text-stone-100 transition-colors duration-300 font-sans">
 
-  <!-- Ambient Cinema Glow -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
     <div class="absolute -top-28 -left-20 w-80 h-80 rounded-full bg-amber-500/20 blur-3xl"></div>
     <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-rose-600/20 blur-3xl"></div>
@@ -76,11 +70,11 @@
   <header class="sticky top-0 z-30 px-4 py-3 flex items-center justify-between bg-white/80 dark:bg-neutral-950/80 glass-card border-b border-stone-200/80 dark:border-neutral-800/80">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-lg shadow-lg shadow-rose-500/25">
-        🎬
+        ⚔️
       </div>
       <div>
         <span class="font-black tracking-tight text-base block leading-none">KinoHero</span>
-        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Premiere</span>
+        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Kino Duellari</span>
       </div>
     </div>
     <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Mavzuni almashtirish"
@@ -89,36 +83,31 @@
     </button>
   </header>
 
-  <!-- Main Container -->
   <main class="max-w-md mx-auto px-4 py-4 pb-12">
-
-    <!-- Toast Notification -->
     <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-semibold shadow-2xl"></div>
 
     <!-- SCREEN 1: LOADING -->
     <section id="screen-loading" class="py-24 flex flex-col items-center justify-center text-center">
       <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-600 flex items-center justify-center text-2xl animate-bounce shadow-xl mb-4">
-        🍿
+        ⚔️
       </div>
-      <p class="text-sm text-stone-500 dark:text-neutral-400 font-semibold">Kino zaliga kirilmoqda...</p>
+      <p class="text-sm text-stone-500 dark:text-neutral-400 font-semibold">Yuklanmoqda...</p>
     </section>
 
-    <!-- SCREEN 2: ONBOARDING (ENTER NAME FIRST) -->
+    <!-- SCREEN 2: NAME + GENDER -->
     <section id="screen-onboarding" class="hidden space-y-4 animate-fade-slide">
       <div class="overflow-hidden py-1 -mx-4">
         <div class="flex gap-2.5 w-max animate-marquee">
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🏴‍☠️ Jek Chittak</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦾 Temir Odam</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🃏 Joker</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🕷️ O‘rgimchak Odam</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🐼 Kung-fu Panda</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🧙‍♂️ Garri Potter</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🏴‍☠️ Jek Chittak</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦾 Temir Odam</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🃏 Joker</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🕷️ O‘rgimchak Odam</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🐼 Kung-fu Panda</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🧙‍♂️ Garri Potter</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🐱 Tom va Jerri</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🔫 Janob va Xonim Smit</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦇 Batman vs Joker</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🚢 Jek va Rouz</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🖤 Wednesday va Enid</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🐱 Tom va Jerri</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🔫 Janob va Xonim Smit</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦇 Batman vs Joker</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🚢 Jek va Rouz</span>
+          <span class="px-3.5 py-2 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🖤 Wednesday va Enid</span>
         </div>
       </div>
 
@@ -126,31 +115,47 @@
         <div class="h-2 w-full film-strip bg-neutral-900"></div>
         <div class="p-6">
           <div class="flex items-center gap-3 mb-4">
-            <img id="onboardAvatar" class="hidden w-14 h-14 rounded-2xl object-cover border-2 border-amber-500 shadow-md" alt="Avatar" />
-            <div id="onboardEmoji" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-3xl shadow-lg animate-float-slow">
-              🍿
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-3xl shadow-lg animate-float-slow">
+              ⚔️
             </div>
             <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Kino Kasting</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Kino Duellari</span>
               <h1 class="text-xl font-black leading-tight">
-                Qaysi kino qahramonisan?
+                Do‘stlaring bilan qaysi kino dueliga o‘xshaysiz?
               </h1>
             </div>
           </div>
 
           <p class="text-sm text-stone-600 dark:text-neutral-400 mb-5 leading-relaxed">
-            Ismingizni yozing va o‘zingiz haqingizda <b>7 ta kulgili savolga</b> javob bering. So‘ng havolani <b>4 ta do‘stingizga</b> yuboring va Kino Afishangizni oching!
+            Ismingizni yozing, jinsingizni tanlang va o‘zingiz haqingizda <b>7 ta qiziqarli savolga</b> javob bering!
           </p>
 
-          <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
+          <form onsubmit="startOnboardingQuiz(event)" class="space-y-4">
             <div>
               <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1.5">
                 Ismingiz
               </label>
-              <input id="nameInput" type="text" required maxlength="60" placeholder="Masalan: Sardor"
+              <input id="nameInput" type="text" required maxlength="60" placeholder="Masalan: Akobir"
                 class="w-full px-4 py-3.5 rounded-2xl bg-stone-100 dark:bg-neutral-800 border border-stone-200 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-semibold transition" />
             </div>
-            <button type="submit" id="registerBtn"
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1.5">
+                Jinsingiz (duellarni to‘g‘ri tanlash uchun)
+              </label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="genderBoyBtn" onclick="selectGender('boy')"
+                  class="py-3.5 rounded-2xl font-bold text-sm border transition bg-gradient-to-r from-amber-500 to-rose-600 text-white border-transparent shadow-md">
+                  👨 Yigitman
+                </button>
+                <button type="button" id="genderGirlBtn" onclick="selectGender('girl')"
+                  class="py-3.5 rounded-2xl font-bold text-sm border transition bg-stone-100 dark:bg-neutral-800 border-stone-200 dark:border-neutral-700 text-stone-600 dark:text-neutral-300">
+                  👩 Qizman
+                </button>
+              </div>
+            </div>
+
+            <button type="submit"
               class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-base shadow-lg shadow-rose-500/25 hover:opacity-95 active:scale-[0.98] transition">
               Savollarni boshlash 🎟️
             </button>
@@ -159,47 +164,81 @@
       </div>
     </section>
 
-    <!-- SCREEN 3: OWNER DASHBOARD (INVITE 4 FRIENDS TO UNLOCK RESULT) -->
+    <!-- SCREEN 3: 7 QUESTIONS -->
+    <section id="screen-quiz" class="hidden animate-fade-slide">
+      <div id="storiesProgress" class="grid grid-cols-7 gap-1.5 mb-3"></div>
+
+      <div class="flex items-center justify-between text-xs font-extrabold mb-4">
+        <span class="text-amber-600 dark:text-amber-400">O‘zingiz haqingizda</span>
+        <span id="quizStepLabel" class="text-stone-500 dark:text-neutral-400">1 / 7</span>
+      </div>
+
+      <div class="rounded-3xl p-6 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-2xl">
+        <h2 id="questionText" class="text-lg font-black leading-snug mb-5"></h2>
+        <div id="optionsContainer" class="space-y-3"></div>
+
+        <div class="mt-6 flex items-center justify-between">
+          <button id="prevQuestionBtn" onclick="prevQuestion()"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 dark:text-neutral-400 hover:bg-stone-100 dark:hover:bg-neutral-800 transition">
+            ← Orqaga
+          </button>
+          <span class="text-[11px] text-stone-400">Variantni bosing 🎬</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: DASHBOARD (INVITER DUEL + SHARE LINK + 4 FRIENDS DUELS) -->
     <section id="screen-dashboard" class="hidden space-y-4 animate-fade-slide">
-      <div class="overflow-hidden py-1 -mx-4">
-        <div class="flex gap-2.5 w-max animate-marquee">
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🏴‍☠️ Jek Chittak</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦾 Temir Odam</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🃏 Joker</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🕷️ O‘rgimchak Odam</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🐼 Kung-fu Panda</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦇 Batman</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🏴‍☠️ Jek Chittak</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦾 Temir Odam</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🃏 Joker</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🕷️ O‘rgimchak Odam</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🐼 Kung-fu Panda</span>
-          <span class="px-3 py-1.5 rounded-2xl bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 text-xs font-bold shadow-sm">🦇 Batman</span>
+
+      <!-- INVITER DUEL CARD (SHOWN IF USER CAME FROM SOMEONE'S LINK, e.g. Shoxrux came from Akobir) -->
+      <div id="inviterDuelCard" class="hidden rounded-3xl overflow-hidden bg-gradient-to-br from-rose-600/15 via-amber-500/15 to-neutral-900/10 dark:to-neutral-900 border border-rose-500/40 shadow-xl">
+        <div class="h-2 w-full film-strip bg-neutral-900"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-500">⚔️ SIZNING DUELINGIZ ANIQlANDI!</span>
+            <span id="inviterDuelBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-500/20 text-rose-500">0 / 2</span>
+          </div>
+          <h3 id="inviterDuelTitle" class="text-base font-black mb-2">
+            Sizning Akobir bilan duelingiz aniqlandi!
+          </h3>
+          <div id="inviterDuelLockedBox">
+            <p id="inviterDuelHint" class="text-xs text-stone-600 dark:text-neutral-300 leading-relaxed mb-3">
+              Ko‘rish uchun quyidagi havolangizni <b>2 ta do‘stingizga</b> yuboring (ular kirib o‘z testini tugatishi kerak).
+            </p>
+            <button onclick="shareOnTelegram()"
+              class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-xs shadow-md active:scale-[0.98] transition">
+              🚀 2 ta do‘stga link yuborish
+            </button>
+          </div>
+          <div id="inviterDuelUnlockedBox" class="hidden space-y-2.5">
+            <div class="p-3.5 rounded-2xl bg-neutral-900 text-white border border-amber-500/30">
+              <div class="flex items-center justify-between text-xs text-amber-400 font-bold mb-1">
+                <span id="invDuelMovie">«Kino»</span>
+                <span id="invDuelPct">92%</span>
+              </div>
+              <div id="invDuelPair" class="text-base font-black text-amber-50 mb-1.5">Tom va Jerri</div>
+              <p id="invDuelVerdict" class="text-xs text-stone-300 leading-relaxed"></p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Profile & Share Ticket -->
+      <!-- SHARE LINK CARD -->
       <div class="rounded-3xl overflow-hidden bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
         <div class="h-2 w-full film-strip bg-neutral-900"></div>
         <div class="p-5">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-3">
-              <img id="dashAvatar" class="hidden w-12 h-12 rounded-2xl object-cover border-2 border-amber-500" alt="Avatar" />
-              <div id="dashAvatarFallback" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-white font-black text-lg">
-                🎬
-              </div>
-              <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Javoblaringiz tayyor ✓</p>
-                <h2 id="dashUserName" class="text-lg font-black leading-tight">Salom!</h2>
-              </div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Shaxsiy havolangiz</p>
+              <h2 id="dashUserName" class="text-lg font-black leading-tight">Salom!</h2>
             </div>
-            <button onclick="openEditName()" class="text-xs px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-neutral-800 text-stone-600 dark:text-neutral-300 font-semibold hover:opacity-80">
-              ✏️ Ism
+            <button onclick="refreshDashboard()" class="text-xs px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-neutral-800 text-stone-600 dark:text-neutral-300 font-semibold active:scale-95">
+              🔄 Yangilash
             </button>
           </div>
 
-          <p class="text-sm text-stone-600 dark:text-neutral-400 mb-3">
-            AI tahlilingizni ochish uchun havolani do‘stlaringizga yuboring — kamida <b>4 ta do‘stingiz</b> kirib o‘z testini o‘ynashi kerak:
+          <p class="text-xs text-stone-600 dark:text-neutral-400 mb-3 leading-relaxed">
+            Do‘stlaringizga yuboring — ular ham o‘z testini tugatgach, siz bilan qaysi <b>kino dueli</b> ekaningiz chiqadi!
           </p>
 
           <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-stone-100 dark:bg-neutral-800/90 border border-stone-200 dark:border-neutral-700 mb-3">
@@ -218,112 +257,28 @@
         </div>
       </div>
 
-      <!-- 4 Friends Progress -->
-      <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-sm font-black">Qo‘shilgan do‘stlar</span>
-          <span id="votesBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+      <!-- 4 FRIENDS PROGRESS & DUELS LIST -->
+      <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-black">Do‘stlaringiz bilan duellar</span>
+          <span id="invitesBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
             0 / 4 ta
           </span>
         </div>
 
-        <div id="voteSlots" class="grid grid-cols-4 gap-2 mb-4"></div>
-
-        <p id="votesHint" class="text-xs text-stone-500 dark:text-neutral-400 mb-4 text-center">
-          Natijani ochish uchun yana 4 ta do‘stingiz havolangiz orqali o‘ynashi kerak.
-        </p>
-
-        <button id="analyzeBtn" onclick="handleAnalyze()" disabled
-          class="w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-stone-200 dark:bg-neutral-800 text-stone-500 dark:text-neutral-400">
-          <span id="analyzeBtnIcon">🔒</span>
-          <span id="analyzeBtnText">Kino Afishamni ko‘rish</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 4: 7 SELF QUESTIONS -->
-    <section id="screen-quiz" class="hidden animate-fade-slide">
-      <div id="storiesProgress" class="grid grid-cols-7 gap-1.5 mb-3"></div>
-
-      <div class="flex items-center justify-between text-xs font-extrabold mb-4">
-        <span class="text-amber-600 dark:text-amber-400">O‘zingiz haqingizda test</span>
-        <span id="quizStepLabel" class="text-stone-500 dark:text-neutral-400">1 / 7</span>
-      </div>
-
-      <div id="quizCard" class="rounded-3xl p-6 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-2xl">
-        <h2 id="questionText" class="text-lg font-black leading-snug mb-5"></h2>
-        <div id="optionsContainer" class="space-y-3"></div>
-
-        <div class="mt-6 flex items-center justify-between">
-          <button id="prevQuestionBtn" onclick="prevQuestion()"
-            class="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 dark:text-neutral-400 hover:bg-stone-100 dark:hover:bg-neutral-800 transition">
-            ← Orqaga
-          </button>
-          <span class="text-[11px] text-stone-400">Variantni tanlang 🎬</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 5: CINEMA POSTER RESULT + STORY CARD -->
-    <section id="screen-result" class="hidden space-y-4 animate-fade-slide">
-      <div class="rounded-3xl overflow-hidden bg-gradient-to-b from-neutral-900 via-stone-900 to-black text-white border border-amber-500/35 shadow-2xl">
-        <div class="h-2.5 w-full film-strip bg-black"></div>
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">🎟️ KINO AFISHA</span>
-            <span id="resPercentBadge" class="px-3 py-1 rounded-full bg-rose-500/25 text-rose-300 font-black text-xs border border-rose-500/40">
-              89% MOSLIK
-            </span>
-          </div>
-
-          <div class="flex items-center gap-4 mb-5">
-            <div class="relative shrink-0">
-              <img id="resAvatar" class="hidden w-16 h-16 rounded-2xl object-cover border-2 border-amber-400 shadow-lg" alt="Avatar" />
-              <div id="resEmojiBox" class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-4xl">
-                🎬
-              </div>
-              <span id="resCornerEmoji" class="hidden absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-neutral-900 border border-amber-400 flex items-center justify-center text-sm">
-                🎬
-              </span>
-            </div>
-            <div>
-              <h2 id="resCharacter" class="text-2xl font-black leading-tight text-amber-50">Qahramon</h2>
-              <p id="resMovie" class="text-sm text-amber-300 font-semibold">«Kino nomi»</p>
-            </div>
-          </div>
-
-          <p id="resSummary" class="text-sm leading-relaxed text-stone-200 bg-white/5 rounded-2xl p-4 border border-white/10 mb-4">
-            Tahlil matni...
+        <!-- 4 Friend Slots (shown until 4 reached) -->
+        <div id="duelLockedSection">
+          <div id="friendSlots" class="grid grid-cols-4 gap-2 mb-3"></div>
+          <p id="duelLockHint" class="text-xs text-stone-500 dark:text-neutral-400 text-center">
+            Kamida 4 ta do‘stingiz havolangizdan kirib testni tugatsa, barcha duellar birdaniga ochiladi!
           </p>
-
-          <div id="resFactsWrap" class="hidden space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-widest text-stone-400">Sizning asosiy belgilaringiz:</p>
-            <div id="resFactsList" class="space-y-1.5"></div>
-          </div>
         </div>
-        <div class="h-2.5 w-full film-strip bg-black"></div>
+
+        <!-- Unlocked Duels List -->
+        <div id="duelsListSection" class="hidden space-y-3"></div>
       </div>
 
-      <!-- Story Poster Preview & Download -->
-      <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl space-y-3">
-        <p class="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-neutral-400">
-          Instagram / Telegram Story uchun Afisha
-        </p>
-        <div class="flex justify-center">
-          <canvas id="storyCanvas" width="1080" height="1920"
-            class="w-52 rounded-2xl shadow-xl border border-stone-200 dark:border-neutral-700"></canvas>
-        </div>
-        <button onclick="downloadStoryImage()"
-          class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <span>📥</span> Story uchun afishani yuklab olish
-        </button>
-        <button onclick="showDashboard()"
-          class="w-full py-3 rounded-2xl bg-stone-100 dark:bg-neutral-800 text-stone-700 dark:text-neutral-300 font-bold text-sm active:scale-[0.98] transition">
-          ← Bosh sahifaga qaytish
-        </button>
-      </div>
     </section>
-
   </main>
 
   <script>
@@ -335,14 +290,14 @@
 
     const state = {
       botUsername: 'K1noHeroBot',
-      minVotes: 4,
+      minFriendsForDuels: 4,
       questions: [],
       profile: null,
       inviterId: null,
+      selectedGender: 'boy',
+      playerName: '',
       currentStep: 0,
       answers: new Array(7).fill(null),
-      aiResult: null,
-      avatarUrl: tg?.initDataUnsafe?.user?.photo_url || null,
     };
 
     function haptic(type = 'light') {
@@ -376,8 +331,7 @@
     }
 
     function showScreen(id) {
-      const screens = ['loading', 'onboarding', 'dashboard', 'quiz', 'result'];
-      screens.forEach(s => {
+      ['loading', 'onboarding', 'quiz', 'dashboard'].forEach(s => {
         document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== id);
       });
     }
@@ -387,20 +341,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
-
-    function applyUserAvatar() {
-      if (!state.avatarUrl) return;
-      const onboardAvatar = document.getElementById('onboardAvatar');
-      onboardAvatar.src = state.avatarUrl;
-      onboardAvatar.classList.remove('hidden');
-      document.getElementById('onboardEmoji').classList.add('hidden');
-
-      const dashAvatar = document.getElementById('dashAvatar');
-      dashAvatar.src = state.avatarUrl;
-      dashAvatar.classList.remove('hidden');
-      document.getElementById('dashAvatarFallback').classList.add('hidden');
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function getAuthHeaders() {
@@ -428,14 +369,13 @@
       return res.json();
     }
 
-    // --- INITIALIZATION ---
+    // --- INIT ---
     async function initApp() {
       initTheme();
-      applyUserAvatar();
       try {
         const boot = await apiFetch('/api/bootstrap');
         state.botUsername = boot.bot_username;
-        state.minVotes = boot.min_votes_required;
+        state.minFriendsForDuels = boot.min_friends_to_unlock_duels;
         state.questions = boot.questions;
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -460,130 +400,38 @@
         return;
       }
       state.profile = profile;
-
-      if (!profile.self_completed) {
-        startSelfQuiz();
-        return;
-      }
-
       renderDashboard();
       showScreen('dashboard');
     }
 
-    function startSelfQuiz() {
-      state.currentStep = 0;
-      state.answers = new Array(state.questions.length).fill(null);
-      renderQuestion();
-      showScreen('quiz');
+    async function refreshDashboard() {
+      haptic('light');
+      await loadMyProfile();
+      showToast('Yangilandi ✓');
     }
 
-    async function handleRegister(e) {
+    // --- ONBOARDING (NAME + GENDER -> 7 QUESTIONS) ---
+    function selectGender(gender) {
+      haptic('light');
+      state.selectedGender = gender;
+      const boyBtn = document.getElementById('genderBoyBtn');
+      const girlBtn = document.getElementById('genderGirlBtn');
+      const activeCls = 'py-3.5 rounded-2xl font-bold text-sm border transition bg-gradient-to-r from-amber-500 to-rose-600 text-white border-transparent shadow-md';
+      const idleCls = 'py-3.5 rounded-2xl font-bold text-sm border transition bg-stone-100 dark:bg-neutral-800 border-stone-200 dark:border-neutral-700 text-stone-600 dark:text-neutral-300';
+      boyBtn.className = gender === 'boy' ? activeCls : idleCls;
+      girlBtn.className = gender === 'girl' ? activeCls : idleCls;
+    }
+
+    function startOnboardingQuiz(e) {
       e.preventDefault();
       haptic('medium');
       const name = document.getElementById('nameInput').value.trim();
       if (!name) return;
-
-      const btn = document.getElementById('registerBtn');
-      btn.disabled = true;
-      btn.textContent = 'Tayyorlanmoqda...';
-
-      try {
-        state.profile = await apiFetch('/api/me', {
-          method: 'POST',
-          body: JSON.stringify({ name }),
-        });
-        if (!state.profile.self_completed) {
-          startSelfQuiz();
-        } else {
-          renderDashboard();
-          showScreen('dashboard');
-        }
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Savollarni boshlash 🎟️';
-      }
-    }
-
-    function openEditName() {
-      haptic('light');
-      document.getElementById('nameInput').value = state.profile?.name || '';
-      showScreen('onboarding');
-    }
-
-    function renderVoteSlots(count, required) {
-      const container = document.getElementById('voteSlots');
-      container.innerHTML = '';
-      for (let i = 0; i < required; i++) {
-        const filled = i < count;
-        const slot = document.createElement('div');
-        slot.className = `py-3 px-1 rounded-2xl border text-center transition-all ${
-          filled
-            ? 'bg-gradient-to-br from-amber-500/20 to-rose-500/20 border-amber-500/60 shadow-sm'
-            : 'bg-stone-100 dark:bg-neutral-800/70 border-stone-200 dark:border-neutral-700/70 opacity-60'
-        }`;
-        slot.innerHTML = `
-          <div class="text-xl mb-1">${filled ? '🍿' : '🪑'}</div>
-          <div class="text-[10px] font-bold ${filled ? 'text-amber-600 dark:text-amber-400' : 'text-stone-400'}">
-            ${filled ? `${i + 1}-do‘st ✓` : `${i + 1}-o‘rin`}
-          </div>
-        `;
-        container.appendChild(slot);
-      }
-    }
-
-    function renderDashboard() {
-      const p = state.profile;
-      document.getElementById('dashUserName').textContent = p.name;
-      document.getElementById('shareLinkInput').value = p.share_link;
-      document.getElementById('votesBadge').textContent = `${p.votes_count} / ${p.min_votes_required} ta`;
-
-      renderVoteSlots(p.votes_count, p.min_votes_required);
-
-      const analyzeBtn = document.getElementById('analyzeBtn');
-      const analyzeIcon = document.getElementById('analyzeBtnIcon');
-      const analyzeText = document.getElementById('analyzeBtnText');
-      const hint = document.getElementById('votesHint');
-
-      if (p.can_analyze) {
-        analyzeBtn.disabled = false;
-        analyzeBtn.className = 'w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg animate-cinema-pulse active:scale-[0.98]';
-        analyzeIcon.textContent = '🎬';
-        analyzeText.textContent = p.ai_result ? 'Kino Afishamni ochish' : 'Natijani ko‘rish';
-        hint.textContent = 'Tabriklaymiz! Endi Kino Afishangizni ochishingiz mumkin.';
-      } else {
-        const left = p.min_votes_required - p.votes_count;
-        analyzeBtn.disabled = true;
-        analyzeBtn.className = 'w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-stone-200 dark:bg-neutral-800 text-stone-500 dark:text-neutral-400';
-        analyzeIcon.textContent = '🔒';
-        analyzeText.textContent = 'Kino Afishamni ko‘rish';
-        hint.textContent = `Natijani ochish uchun yana ${left} ta do‘stingiz havolangiz orqali o‘ynashi kerak.`;
-      }
-    }
-
-    function showDashboard() {
-      haptic('light');
-      loadMyProfile();
-    }
-
-    function copyShareLink() {
-      haptic('light');
-      const link = document.getElementById('shareLinkInput').value;
-      navigator.clipboard?.writeText(link);
-      showToast('Havola nusxalandi! 📋');
-    }
-
-    function shareOnTelegram() {
-      haptic('medium');
-      const link = state.profile.share_link;
-      const text = encodeURIComponent(`🎬 Sen qaysi kino qahramonisan? 7 ta kulgili savolga javob berib o‘zingni tekshir! 👇`);
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(shareUrl);
-      } else {
-        window.open(shareUrl, '_blank');
-      }
+      state.playerName = name;
+      state.currentStep = 0;
+      state.answers = new Array(state.questions.length).fill(null);
+      renderQuestion();
+      showScreen('quiz');
     }
 
     // --- 7 QUESTIONS ---
@@ -612,8 +460,8 @@
 
       const container = document.getElementById('optionsContainer');
       container.innerHTML = '';
-
       const letters = ['A', 'B', 'C', 'D'];
+
       q.options.forEach((opt, idx) => {
         const isSelected = state.answers[state.currentStep] === idx;
         const btn = document.createElement('button');
@@ -645,7 +493,7 @@
           renderQuestion();
         }, 180);
       } else {
-        await submitSelfQuiz();
+        await submitQuiz();
       }
     }
 
@@ -657,12 +505,14 @@
       }
     }
 
-    async function submitSelfQuiz() {
+    async function submitQuiz() {
       showScreen('loading');
       try {
-        state.profile = await apiFetch('/api/self-quiz', {
+        state.profile = await apiFetch('/api/submit-quiz', {
           method: 'POST',
           body: JSON.stringify({
+            name: state.playerName,
+            gender: state.selectedGender,
             answers: state.answers,
             inviter_telegram_id: state.inviterId,
           }),
@@ -671,240 +521,203 @@
         launchConfetti();
         renderDashboard();
         showScreen('dashboard');
-        showToast('Javoblaringiz saqlandi! Endi 4 ta do‘stingizga yuboring 🚀');
       } catch (err) {
         showToast(err.message);
         showScreen('quiz');
       }
     }
 
-    // --- RESULT & CINEMA POSTER CANVAS ---
-    async function handleAnalyze() {
-      haptic('medium');
-      const btn = document.getElementById('analyzeBtn');
-      const textEl = document.getElementById('analyzeBtnText');
-      btn.disabled = true;
-      textEl.textContent = 'Kino afishasi tayyorlanmoqda... 🎬';
+    // --- DASHBOARD RENDER ---
+    function renderDashboard() {
+      const p = state.profile;
+      document.getElementById('dashUserName').textContent = `${p.name} (${p.gender === 'boy' ? '👨' : '👩'})`;
+      document.getElementById('shareLinkInput').value = p.share_link;
+      document.getElementById('invitesBadge').textContent = `${p.invites_count} / ${p.min_friends_to_unlock_duels} ta`;
 
-      try {
-        const res = await apiFetch('/api/analyze', { method: 'POST' });
-        state.aiResult = res;
-        await renderResult(res);
-        showScreen('result');
-        haptic('success');
-        launchConfetti();
-      } catch (err) {
-        showToast(err.message);
-        btn.disabled = false;
-        textEl.textContent = 'Kino Afishamni ko‘rish';
+      // 1. Inviter Duel Card (e.g. Shoxrux's duel with Akobir)
+      const invCard = document.getElementById('inviterDuelCard');
+      if (p.inviter_duel) {
+        invCard.classList.remove('hidden');
+        const iduel = p.inviter_duel;
+        document.getElementById('inviterDuelTitle').textContent =
+          `Sizning ${iduel.inviter_name} bilan kino duelingiz aniqlandi!`;
+        document.getElementById('inviterDuelBadge').textContent =
+          `${iduel.current_invites} / ${iduel.required_invites}`;
+
+        if (iduel.unlocked) {
+          document.getElementById('inviterDuelLockedBox').classList.add('hidden');
+          document.getElementById('inviterDuelUnlockedBox').classList.remove('hidden');
+          document.getElementById('invDuelMovie').textContent = `«${iduel.movie_title}»`;
+          document.getElementById('invDuelPct').textContent = `${iduel.match_percent}%`;
+          document.getElementById('invDuelPair').textContent = `${iduel.emoji || '⚔️'} ${iduel.role_2} vs ${iduel.role_1}`;
+          document.getElementById('invDuelVerdict').textContent = iduel.verdict;
+        } else {
+          document.getElementById('inviterDuelLockedBox').classList.remove('hidden');
+          document.getElementById('inviterDuelUnlockedBox').classList.add('hidden');
+          const left = iduel.required_invites - iduel.current_invites;
+          document.getElementById('inviterDuelHint').innerHTML =
+            `Ko‘rish uchun quyidagi havolangizni <b>${left} ta do‘stingizga</b> yuboring (ular kirib testni tugatishi kerak).`;
+        }
+      } else {
+        invCard.classList.add('hidden');
+      }
+
+      // 2. Main 4-Friend Duels List
+      const lockedSec = document.getElementById('duelLockedSection');
+      const listSec = document.getElementById('duelsListSection');
+
+      if (!p.duels_unlocked) {
+        lockedSec.classList.remove('hidden');
+        listSec.classList.add('hidden');
+        renderFriendSlots(p.invites_count, p.min_friends_to_unlock_duels);
+        const left = p.min_friends_to_unlock_duels - p.invites_count;
+        document.getElementById('duelLockHint').textContent =
+          `Yana ${left} ta do‘stingiz havolangizdan kirib testni tugatsa, barcha duellaringiz birdaniga ochiladi!`;
+      } else {
+        lockedSec.classList.add('hidden');
+        listSec.classList.remove('hidden');
+        renderDuelsList(p);
       }
     }
 
-    async function renderResult(res) {
-      document.getElementById('resCharacter').textContent = res.character_name;
-      document.getElementById('resMovie').textContent = `«${res.movie_title}»`;
-      document.getElementById('resPercentBadge').textContent = `${res.similarity_percent}% MOSLIK`;
-      document.getElementById('resSummary').textContent = res.summary;
-
-      const resAvatar = document.getElementById('resAvatar');
-      const resEmojiBox = document.getElementById('resEmojiBox');
-      const resCornerEmoji = document.getElementById('resCornerEmoji');
-
-      if (state.avatarUrl) {
-        resAvatar.src = state.avatarUrl;
-        resAvatar.classList.remove('hidden');
-        resEmojiBox.classList.add('hidden');
-        resCornerEmoji.textContent = res.emoji || '🎬';
-        resCornerEmoji.classList.remove('hidden');
-      } else {
-        resEmojiBox.textContent = res.emoji || '🎬';
+    function renderFriendSlots(count, required) {
+      const container = document.getElementById('friendSlots');
+      container.innerHTML = '';
+      for (let i = 0; i < required; i++) {
+        const filled = i < count;
+        const slot = document.createElement('div');
+        slot.className = `py-3 px-1 rounded-2xl border text-center transition-all ${
+          filled
+            ? 'bg-gradient-to-br from-amber-500/20 to-rose-500/20 border-amber-500/60 shadow-sm'
+            : 'bg-stone-100 dark:bg-neutral-800/70 border-stone-200 dark:border-neutral-700/70 opacity-60'
+        }`;
+        slot.innerHTML = `
+          <div class="text-xl mb-1">${filled ? '⚔️' : '🪑'}</div>
+          <div class="text-[10px] font-bold ${filled ? 'text-amber-600 dark:text-amber-400' : 'text-stone-400'}">
+            ${filled ? `${i + 1}-do‘st ✓` : `${i + 1}-o‘rin`}
+          </div>
+        `;
+        container.appendChild(slot);
       }
-
-      const factsWrap = document.getElementById('resFactsWrap');
-      const factsList = document.getElementById('resFactsList');
-      factsList.innerHTML = '';
-      if (res.fun_facts && res.fun_facts.length > 0) {
-        factsWrap.classList.remove('hidden');
-        res.fun_facts.forEach(fact => {
-          const item = document.createElement('div');
-          item.className = 'text-xs font-medium text-amber-100/90 bg-white/5 px-3 py-2 rounded-xl border border-white/10';
-          item.textContent = fact;
-          factsList.appendChild(item);
-        });
-      } else {
-        factsWrap.classList.add('hidden');
-      }
-
-      await drawStoryCanvas(res);
     }
 
-    function loadSafeImage(url) {
-      return new Promise((resolve) => {
-        if (!url) return resolve(null);
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = url;
+    function renderDuelsList(p) {
+      const wrap = document.getElementById('duelsListSection');
+      wrap.innerHTML = '';
+
+      if (!p.duels || p.duels.length === 0) {
+        wrap.innerHTML = '<p class="text-xs text-stone-500 text-center">Hali duellar yo‘q.</p>';
+        return;
+      }
+
+      const canRevealByInvites = p.invites_count >= (p.min_friends_to_unlock_duels + p.reveal_invites_required);
+      const isFreeReveal = p.is_vip_free || canRevealByInvites;
+      const neededTotal = p.min_friends_to_unlock_duels + p.reveal_invites_required;
+
+      p.duels.forEach((d, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-stone-50 dark:bg-neutral-800/90 border border-stone-200 dark:border-neutral-700 space-y-2.5';
+
+        const friendLabel = d.is_revealed && d.friend_name
+          ? `<span class="text-emerald-500 font-black">👤 ${d.friend_name}</span>`
+          : `<span class="text-stone-400 font-bold">🎭 Sirli do‘st #${idx + 1}</span>`;
+
+        const revealBlock = d.is_revealed
+          ? ''
+          : `
+            <div class="pt-1 space-y-1.5">
+              <button onclick="handleReveal(${d.id}, ${isFreeReveal})"
+                class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-extrabold text-xs shadow-md active:scale-[0.98] transition">
+                ${isFreeReveal
+                  ? '👀 Do‘st ismini ochish (Bepul ✓)'
+                  : `👀 Do‘st kimligini bilish — ${p.reveal_stars_price} ⭐`}
+              </button>
+              ${!isFreeReveal ? `
+                <p class="text-[10px] text-center text-stone-400">
+                  Yoki yana ${Math.max(0, neededTotal - p.invites_count)} ta yangi tanish chaqirsangiz bepul ochiladi!
+                </p>
+              ` : ''}
+            </div>
+          `;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            ${friendLabel}
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black">
+              ${d.match_percent}%
+            </span>
+          </div>
+          <div class="text-sm font-black text-stone-900 dark:text-amber-50">
+            ${d.emoji || '⚔️'} Siz (${d.role_1}) &amp; Do‘st (${d.role_2})
+          </div>
+          <div class="text-xs font-bold text-rose-500 dark:text-amber-400">«${d.movie_title}»</div>
+          <p class="text-xs text-stone-600 dark:text-neutral-300 leading-relaxed">${d.verdict}</p>
+          ${revealBlock}
+        `;
+        wrap.appendChild(card);
       });
     }
 
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
-      let line = '';
-      let currentY = y;
-      for (let i = 0; i < words.length; i++) {
-        const testLine = line + words[i] + ' ';
-        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
-          ctx.fillText(line.trim(), x, currentY);
-          line = words[i] + ' ';
-          currentY += lineHeight;
-        } else {
-          line = testLine;
-        }
-      }
-      if (line.trim()) {
-        ctx.fillText(line.trim(), x, currentY);
-      }
-      return currentY + lineHeight;
-    }
-
-    async function drawStoryCanvas(res) {
-      const canvas = document.getElementById('storyCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, '#110907');
-      grad.addColorStop(0.45, '#1c1210');
-      grad.addColorStop(1, '#09090b');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      const glowTop = ctx.createRadialGradient(W / 2, 420, 40, W / 2, 420, 560);
-      glowTop.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
-      glowTop.addColorStop(0.55, 'rgba(225, 29, 72, 0.14)');
-      glowTop.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glowTop;
-      ctx.fillRect(0, 0, W, H);
-
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
-      for (let y = 70; y < H - 70; y += 64) {
-        ctx.beginPath();
-        ctx.roundRect(24, y, 22, 34, 6);
-        ctx.roundRect(W - 46, y, 22, 34, 6);
-        ctx.fill();
-      }
-
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(74, 74, W - 148, H - 148, 36);
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '800 32px Inter, system-ui, sans-serif';
-      ctx.fillText('★  KINOHERO PREMIERE  ★', W / 2, 165);
-
-      ctx.fillStyle = '#a8a29e';
-      ctx.font = '700 28px Inter, system-ui, sans-serif';
-      ctx.fillText('BOSH ROLDA', W / 2, 225);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 66px Inter, system-ui, sans-serif';
-      ctx.fillText((state.profile?.name || 'MEN').toUpperCase(), W / 2, 310);
-
-      const avatarImg = await loadSafeImage(state.avatarUrl);
-      const centerX = W / 2;
-      const centerY = 520;
-      const radius = 145;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-      ctx.clip();
-      if (avatarImg) {
-        ctx.drawImage(avatarImg, centerX - radius, centerY - radius, radius * 2, radius * 2);
-      } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
-        ctx.font = '140px Apple Color Emoji, Segoe UI Emoji, sans-serif';
-        ctx.fillText(res.emoji || '🎬', centerX, centerY + 50);
-      }
-      ctx.restore();
-
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, radius + 4, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#e11d48';
-      ctx.beginPath();
-      ctx.roundRect(W / 2 - 190, 695, 380, 78, 39);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 40px Inter, system-ui, sans-serif';
-      ctx.fillText(`${res.similarity_percent}% MOSLIK`, W / 2, 748);
-
-      ctx.fillStyle = '#fef3c7';
-      ctx.font = '900 76px Inter, system-ui, sans-serif';
-      ctx.fillText(`${res.emoji || ''} ${res.character_name}`, W / 2, 885);
-
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = '700 42px Inter, system-ui, sans-serif';
-      ctx.fillText(`«${res.movie_title}»`, W / 2, 955);
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-      ctx.beginPath();
-      ctx.roundRect(110, 1020, W - 220, 340, 32);
-      ctx.fill();
-
-      ctx.fillStyle = '#f5f5f4';
-      ctx.font = '500 38px Inter, system-ui, sans-serif';
-      wrapText(ctx, res.summary, W / 2, 1105, W - 290, 54);
-
-      if (res.fun_facts && res.fun_facts.length > 0) {
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 30px Inter, system-ui, sans-serif';
-        ctx.fillText('ASOSIY BELGILAR:', W / 2, 1435);
-
-        ctx.fillStyle = '#e7e5e4';
-        ctx.font = '600 31px Inter, system-ui, sans-serif';
-        let fy = 1495;
-        res.fun_facts.slice(0, 3).forEach(fact => {
-          ctx.fillText(fact, W / 2, fy);
-          fy += 54;
-        });
-      }
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-      ctx.setLineDash([14, 14]);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(110, 1705);
-      ctx.lineTo(W - 110, 1705);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#d6d3d1';
-      ctx.font = '700 36px Inter, system-ui, sans-serif';
-      ctx.fillText(`Sen ham o‘z afishangni ol → @${state.botUsername}`, W / 2, 1785);
-    }
-
-    function downloadStoryImage() {
+    async function handleReveal(duelId, isFree) {
       haptic('medium');
-      const canvas = document.getElementById('storyCanvas');
-      const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = 'kinohero-afisha.png';
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('Afisha yuklab olindi! 📥');
+      if (isFree) {
+        await executeReveal(duelId);
+        return;
+      }
+
+      try {
+        const { invoice_url } = await apiFetch('/api/reveal/invoice', {
+          method: 'POST',
+          body: JSON.stringify({ duel_id: duelId }),
+        });
+        if (tg?.openInvoice) {
+          tg.openInvoice(invoice_url, async (status) => {
+            if (status === 'paid') {
+              await executeReveal(duelId);
+            } else if (status === 'cancelled') {
+              showToast('To‘lov bekor qilindi.');
+            }
+          });
+        } else {
+          window.open(invoice_url, '_blank');
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function executeReveal(duelId) {
+      try {
+        state.profile = await apiFetch('/api/reveal', {
+          method: 'POST',
+          body: JSON.stringify({ duel_id: duelId }),
+        });
+        haptic('success');
+        launchConfetti();
+        renderDashboard();
+        showToast('Do‘stingiz ismi ochildi! 👀');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function copyShareLink() {
+      haptic('light');
+      const link = document.getElementById('shareLinkInput').value;
+      navigator.clipboard?.writeText(link);
+      showToast('Havola nusxalandi! 📋');
+    }
+
+    function shareOnTelegram() {
+      haptic('medium');
+      const link = state.profile.share_link;
+      const text = encodeURIComponent(`⚔️ Biz sen bilan qaysi kino dueliga o‘xshaymiz? 7 ta kulgili savolga javob ber va ko‘ramiz! 👇`);
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank');
+      }
     }
 
     initApp();

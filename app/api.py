@@ -1,39 +1,25 @@
+from aiogram.types import LabeledPrice
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
-from app.ai_service import analyze_character_with_ai
+from app.ai_service import generate_duel_match
 from app.config import settings
 from app.database import get_db
-from app.models import AIResult, Referral, SelfQuiz, User
+from app.models import DuelMatch, PlayerProfile, RevealPurchase
 from app.questions import QUESTIONS
 from app.schemas import (
-    AIResultResponse,
-    RegisterUserRequest,
-    SelfQuizRequest,
-    UserProfileResponse,
+    DuelItemResponse,
+    InviterDuelResponse,
+    PlayerDashboardResponse,
+    RevealDuelRequest,
+    RevealInvoiceRequest,
+    RevealInvoiceResponse,
+    SubmitQuizRequest,
 )
 from app.telegram_auth import TelegramWebAppUser, get_current_tg_user
 
 router = APIRouter(prefix="/api", tags=["MiniApp API"])
-
-_FACT_LABELS: dict[int, tuple[str, str]] = {
-    0: ("⚡", "Muammo chiqsa"),
-    3: ("💸", "1 mln $ bersa"),
-    5: ("🎬", "Hayot janri"),
-}
-
-
-def _build_self_highlights(answers: list[int]) -> list[str]:
-    if not answers:
-        return []
-    highlights: list[str] = []
-    for q_idx, (icon, label) in _FACT_LABELS.items():
-        if q_idx < len(answers) and 0 <= answers[q_idx] < 4:
-            option_text = QUESTIONS[q_idx]["options"][answers[q_idx]]
-            highlights.append(f"{icon} {label}: «{option_text}»")
-    return highlights
 
 
 def _build_share_link(telegram_id: int) -> str:
@@ -42,36 +28,92 @@ def _build_share_link(telegram_id: int) -> str:
 
 async def _get_invites_count(db: AsyncSession, telegram_id: int) -> int:
     result = await db.execute(
-        select(func.count(Referral.id)).where(Referral.inviter_telegram_id == telegram_id)
+        select(func.count(PlayerProfile.id)).where(PlayerProfile.inviter_telegram_id == telegram_id)
     )
     return int(result.scalar_one() or 0)
 
 
-def _to_ai_response(ai: AIResult | None, self_answers: list[int] | None = None) -> AIResultResponse | None:
-    if not ai:
-        return None
-    return AIResultResponse(
-        character_name=ai.character_name,
-        movie_title=ai.movie_title,
-        similarity_percent=ai.similarity_percent,
-        emoji=ai.emoji,
-        summary=ai.summary,
-        votes_snapshot=ai.votes_snapshot,
-        fun_facts=_build_self_highlights(self_answers or []),
+async def _has_unused_reveal_credit(db: AsyncSession, telegram_id: int) -> RevealPurchase | None:
+    stmt = (
+        select(RevealPurchase)
+        .where(RevealPurchase.telegram_id == telegram_id, RevealPurchase.used.is_(False))
+        .order_by(RevealPurchase.created_at.asc())
+        .limit(1)
     )
+    return (await db.execute(stmt)).scalar_one_or_none()
 
 
-def _to_profile_response(user: User, invites_count: int) -> UserProfileResponse:
-    self_answers = user.self_quiz.answers if user.self_quiz else None
-    return UserProfileResponse(
-        telegram_id=user.telegram_id,
-        name=user.name,
-        share_link=_build_share_link(user.telegram_id),
-        votes_count=invites_count,
-        min_votes_required=settings.min_votes_required,
-        can_analyze=(invites_count >= settings.min_votes_required and user.self_quiz is not None),
-        self_completed=user.self_quiz is not None,
-        ai_result=_to_ai_response(user.ai_result, self_answers),
+async def _build_dashboard(db: AsyncSession, player: PlayerProfile) -> PlayerDashboardResponse:
+    invites_count = await _get_invites_count(db, player.telegram_id)
+    duels_unlocked = invites_count >= settings.min_friends_to_unlock_duels
+    is_vip_free = player.telegram_id in settings.vip_free_telegram_ids
+
+    duels_list: list[DuelItemResponse] = []
+    if duels_unlocked:
+        rows = (
+            await db.execute(
+                select(DuelMatch)
+                .where(DuelMatch.inviter_telegram_id == player.telegram_id)
+                .order_by(DuelMatch.created_at.asc())
+            )
+        ).scalars().all()
+        for d in rows:
+            duels_list.append(
+                DuelItemResponse(
+                    id=d.id,
+                    role_1=d.role_1,
+                    role_2=d.role_2,
+                    movie_title=d.movie_title,
+                    match_percent=d.match_percent,
+                    emoji=d.emoji,
+                    verdict=d.verdict,
+                    is_revealed=d.is_revealed,
+                    friend_name=d.friend_name if d.is_revealed else None,
+                )
+            )
+
+    inviter_duel: InviterDuelResponse | None = None
+    if player.inviter_telegram_id:
+        match = (
+            await db.execute(
+                select(DuelMatch).where(
+                    DuelMatch.inviter_telegram_id == player.inviter_telegram_id,
+                    DuelMatch.friend_telegram_id == player.telegram_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if match:
+            unlocked = (
+                invites_count >= settings.min_friends_for_inviter_duel
+                or is_vip_free
+                or settings.dev_mode
+            )
+            inviter_duel = InviterDuelResponse(
+                inviter_name=match.inviter_name,
+                unlocked=unlocked,
+                required_invites=settings.min_friends_for_inviter_duel,
+                current_invites=invites_count,
+                role_1=match.role_1 if unlocked else None,
+                role_2=match.role_2 if unlocked else None,
+                movie_title=match.movie_title if unlocked else None,
+                match_percent=match.match_percent if unlocked else None,
+                emoji=match.emoji if unlocked else None,
+                verdict=match.verdict if unlocked else None,
+            )
+
+    return PlayerDashboardResponse(
+        telegram_id=player.telegram_id,
+        name=player.name,
+        gender=player.gender,
+        share_link=_build_share_link(player.telegram_id),
+        invites_count=invites_count,
+        min_friends_to_unlock_duels=settings.min_friends_to_unlock_duels,
+        duels_unlocked=duels_unlocked,
+        reveal_stars_price=settings.reveal_stars_price,
+        reveal_invites_required=settings.reveal_invites_required,
+        is_vip_free=is_vip_free,
+        duels=duels_list,
+        inviter_duel=inviter_duel,
     )
 
 
@@ -79,176 +121,210 @@ def _to_profile_response(user: User, invites_count: int) -> UserProfileResponse:
 async def bootstrap():
     return {
         "bot_username": settings.bot_username,
-        "min_votes_required": settings.min_votes_required,
+        "min_friends_to_unlock_duels": settings.min_friends_to_unlock_duels,
+        "min_friends_for_inviter_duel": settings.min_friends_for_inviter_duel,
+        "reveal_stars_price": settings.reveal_stars_price,
+        "reveal_invites_required": settings.reveal_invites_required,
         "questions": QUESTIONS,
     }
 
 
-@router.get("/me", response_model=UserProfileResponse | None)
+@router.get("/me", response_model=PlayerDashboardResponse | None)
 async def get_my_profile(
     tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = (
-        select(User)
-        .options(selectinload(User.ai_result), selectinload(User.self_quiz))
-        .where(User.telegram_id == tg_user.id)
-    )
-    user = (await db.execute(stmt)).scalar_one_or_none()
-    if not user:
+    player = (
+        await db.execute(select(PlayerProfile).where(PlayerProfile.telegram_id == tg_user.id))
+    ).scalar_one_or_none()
+    if not player:
         return None
-
-    invites_count = await _get_invites_count(db, user.telegram_id)
-    return _to_profile_response(user, invites_count)
+    return await _build_dashboard(db, player)
 
 
-@router.post("/me", response_model=UserProfileResponse)
-async def register_or_update_me(
-    payload: RegisterUserRequest,
+@router.post("/submit-quiz", response_model=PlayerDashboardResponse)
+async def submit_quiz(
+    payload: SubmitQuizRequest,
+    request: Request,
     tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
     db: AsyncSession = Depends(get_db),
 ):
     clean_name = payload.name.strip()
     if not clean_name:
         raise HTTPException(status_code=400, detail="Ism bo‘sh bo‘lishi mumkin emas.")
-
-    stmt = (
-        select(User)
-        .options(selectinload(User.ai_result), selectinload(User.self_quiz))
-        .where(User.telegram_id == tg_user.id)
-    )
-    user = (await db.execute(stmt)).scalar_one_or_none()
-
-    if user:
-        user.name = clean_name
-        user.username = tg_user.username
-    else:
-        user = User(
-            telegram_id=tg_user.id,
-            name=clean_name,
-            username=tg_user.username,
-        )
-        db.add(user)
-
-    await db.commit()
-    user = (await db.execute(stmt)).scalar_one()
-    invites_count = await _get_invites_count(db, user.telegram_id)
-    return _to_profile_response(user, invites_count)
-
-
-@router.post("/self-quiz", response_model=UserProfileResponse)
-async def save_self_quiz(
-    payload: SelfQuizRequest,
-    request: Request,
-    tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
-    db: AsyncSession = Depends(get_db),
-):
     if any(ans < 0 or ans > 3 for ans in payload.answers):
         raise HTTPException(status_code=400, detail="Noto‘g‘ri javob varianti.")
 
-    stmt = (
-        select(User)
-        .options(selectinload(User.ai_result), selectinload(User.self_quiz))
-        .where(User.telegram_id == tg_user.id)
-    )
-    user = (await db.execute(stmt)).scalar_one_or_none()
-    if not user:
-        user = User(
-            telegram_id=tg_user.id,
-            name=tg_user.first_name,
-            username=tg_user.username,
-        )
-        db.add(user)
-        await db.flush()
+    player = (
+        await db.execute(select(PlayerProfile).where(PlayerProfile.telegram_id == tg_user.id))
+    ).scalar_one_or_none()
 
-    if user.self_quiz:
-        user.self_quiz.answers = payload.answers
-    else:
-        db.add(SelfQuiz(user_id=user.id, answers=payload.answers))
-
-    # Taklif qilgan do'stga +1 hisoblash (bir marta)
     inviter_id = payload.inviter_telegram_id
-    notify_inviter_id: int | None = None
-    if inviter_id and inviter_id != tg_user.id:
-        inviter_exists = (
-            await db.execute(select(User.id).where(User.telegram_id == inviter_id))
-        ).scalar_one_or_none()
-        already_referred = (
-            await db.execute(select(Referral.id).where(Referral.invited_telegram_id == tg_user.id))
-        ).scalar_one_or_none()
-        if inviter_exists and not already_referred:
-            db.add(Referral(inviter_telegram_id=inviter_id, invited_telegram_id=tg_user.id))
-            notify_inviter_id = inviter_id
+    if inviter_id == tg_user.id:
+        inviter_id = None
+
+    if player:
+        player.name = clean_name
+        player.username = tg_user.username
+        player.gender = payload.gender
+        player.answers = payload.answers
+        if player.inviter_telegram_id is None and inviter_id:
+            player.inviter_telegram_id = inviter_id
+    else:
+        player = PlayerProfile(
+            telegram_id=tg_user.id,
+            name=clean_name,
+            username=tg_user.username,
+            gender=payload.gender,
+            answers=payload.answers,
+            inviter_telegram_id=inviter_id,
+        )
+        db.add(player)
 
     await db.commit()
+    await db.refresh(player)
 
-    if notify_inviter_id is not None:
-        bot = getattr(request.app.state, "bot", None)
-        if bot is not None:
-            try:
-                inviter_count = await _get_invites_count(db, notify_inviter_id)
-                if inviter_count >= settings.min_votes_required:
-                    text = (
-                        "🎉 <b>Tabriklaymiz!</b>\n\n"
-                        f"{settings.min_votes_required} ta do‘stingiz havolangiz orqali o‘yinga qo‘shildi! "
-                        "Endi Mini App'ga kirib <b>Kino Afishangizni</b> ochishingiz mumkin 🎬"
+    # Agar taklif qilgan odam (masalan Akobir) bo'lsa, avtomatik duel yaratamiz!
+    if player.inviter_telegram_id:
+        inviter = (
+            await db.execute(
+                select(PlayerProfile).where(PlayerProfile.telegram_id == player.inviter_telegram_id)
+            )
+        ).scalar_one_or_none()
+        if inviter:
+            existing_duel = (
+                await db.execute(
+                    select(DuelMatch).where(
+                        DuelMatch.inviter_telegram_id == inviter.telegram_id,
+                        DuelMatch.friend_telegram_id == player.telegram_id,
                     )
-                else:
-                    text = (
-                        f"🔥 <b>Yangi do‘stingiz ({user.name}) o‘yinga qo‘shildi!</b> "
-                        f"({inviter_count}/{settings.min_votes_required})"
+                )
+            ).scalar_one_or_none()
+            if not existing_duel:
+                try:
+                    duel_data = await generate_duel_match(
+                        inviter.name,
+                        inviter.gender,
+                        inviter.answers,
+                        player.name,
+                        player.gender,
+                        player.answers,
                     )
-                await bot.send_message(chat_id=notify_inviter_id, text=text)
-            except Exception:
-                pass
+                except Exception:
+                    duel_data = {
+                        "duel_type": "boy_boy",
+                        "role_1": "Tom",
+                        "role_2": "Jerri",
+                        "movie_title": "Tom va Jerri",
+                        "match_percent": 90,
+                        "emoji": "⚔️",
+                        "verdict": "Siz va do‘stingiz birlashsangiz haqiqiy kino tomoshasiga aylanadi!",
+                    }
 
-    user = (await db.execute(stmt)).scalar_one()
-    invites_count = await _get_invites_count(db, user.telegram_id)
-    return _to_profile_response(user, invites_count)
+                db.add(
+                    DuelMatch(
+                        inviter_telegram_id=inviter.telegram_id,
+                        friend_telegram_id=player.telegram_id,
+                        inviter_name=inviter.name,
+                        friend_name=player.name,
+                        duel_type=duel_data["duel_type"],
+                        role_1=duel_data["role_1"],
+                        role_2=duel_data["role_2"],
+                        movie_title=duel_data["movie_title"],
+                        match_percent=duel_data["match_percent"],
+                        emoji=duel_data["emoji"],
+                        verdict=duel_data["verdict"],
+                        is_revealed=False,
+                    )
+                )
+                await db.commit()
+
+                # Akobirga xabar yuborish
+                bot = getattr(request.app.state, "bot", None)
+                if bot is not None:
+                    try:
+                        inviter_count = await _get_invites_count(db, inviter.telegram_id)
+                        if inviter_count >= settings.min_friends_to_unlock_duels:
+                            msg = (
+                                "🎉 <b>Tabriklaymiz!</b>\n\n"
+                                f"{inviter_count} ta do‘stingiz testni tugatdi! "
+                                "Endi Mini App'ga kirib barcha kino duellaringizni ko‘rishingiz mumkin ⚔️"
+                            )
+                        else:
+                            msg = (
+                                f"🔥 <b>Do‘stingiz testni tugatdi!</b> ({inviter_count}/{settings.min_friends_to_unlock_duels})\n"
+                                f"Kamida {settings.min_friends_to_unlock_duels} ta do‘stingiz tugatgach, barcha duellar ochiladi!"
+                            )
+                        await bot.send_message(chat_id=inviter.telegram_id, text=msg)
+                    except Exception:
+                        pass
+
+    return await _build_dashboard(db, player)
 
 
-@router.post("/analyze", response_model=AIResultResponse)
-async def analyze_my_character(
+@router.post("/reveal/invoice", response_model=RevealInvoiceResponse)
+async def create_reveal_invoice(
+    payload: RevealInvoiceRequest,
+    request: Request,
+    tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
+):
+    bot = getattr(request.app.state, "bot", None)
+    if bot is None:
+        raise HTTPException(status_code=503, detail="Bot ulanmagan.")
+
+    invoice_url = await bot.create_invoice_link(
+        title="👀 Do‘st ismini ochish",
+        description="Ushbu kino duelidagi sirli do‘stingiz kimligini bilib oling!",
+        payload=f"reveal:{tg_user.id}:{payload.duel_id}",
+        currency="XTR",
+        provider_token="",
+        prices=[LabeledPrice(label="Do‘stni ochish", amount=settings.reveal_stars_price)],
+    )
+    return RevealInvoiceResponse(invoice_url=invoice_url)
+
+
+@router.post("/reveal", response_model=PlayerDashboardResponse)
+async def reveal_duel_friend(
+    payload: RevealDuelRequest,
     tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = (
-        select(User)
-        .options(selectinload(User.self_quiz), selectinload(User.ai_result))
-        .where(User.telegram_id == tg_user.id)
-    )
-    user = (await db.execute(stmt)).scalar_one_or_none()
-    if not user or not user.self_quiz:
-        raise HTTPException(status_code=404, detail="Avval ismingizni kiritib, 7 ta savolga javob bering.")
+    player = (
+        await db.execute(select(PlayerProfile).where(PlayerProfile.telegram_id == tg_user.id))
+    ).scalar_one_or_none()
+    if not player:
+        raise HTTPException(status_code=404, detail="Profil topilmadi.")
 
-    invites_count = await _get_invites_count(db, user.telegram_id)
-    if invites_count < settings.min_votes_required:
+    duel = (
+        await db.execute(
+            select(DuelMatch).where(
+                DuelMatch.id == payload.duel_id,
+                DuelMatch.inviter_telegram_id == tg_user.id,
+            )
+        )
+    ).scalar_one_or_none()
+    if not duel:
+        raise HTTPException(status_code=404, detail="Duel topilmadi.")
+
+    if duel.is_revealed:
+        return await _build_dashboard(db, player)
+
+    invites_count = await _get_invites_count(db, tg_user.id)
+    is_vip = tg_user.id in settings.vip_free_telegram_ids or settings.dev_mode
+    can_unlock_by_invites = invites_count >= (
+        settings.min_friends_to_unlock_duels + settings.reveal_invites_required
+    )
+    credit = None if (is_vip or can_unlock_by_invites) else await _has_unused_reveal_credit(db, tg_user.id)
+
+    if not is_vip and not can_unlock_by_invites and credit is None:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Natijani ochish uchun kamida {settings.min_votes_required} ta do‘stingiz havolangiz orqali o‘ynashi kerak.",
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail=f"Do‘st kimligini bilish uchun {settings.reveal_stars_price} ⭐ to‘lang yoki yana {settings.reveal_invites_required} ta tanish taklif qiling.",
         )
 
-    if user.ai_result:
-        return _to_ai_response(user.ai_result, user.self_quiz.answers)
+    duel.is_revealed = True
+    if credit is not None:
+        credit.used = True
 
-    try:
-        ai_data = await analyze_character_with_ai(user.name, user.self_quiz.answers)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"AI tahlilida xatolik yuz berdi: {exc}",
-        ) from exc
-
-    ai_record = AIResult(
-        user_id=user.id,
-        character_name=ai_data["character_name"],
-        movie_title=ai_data["movie_title"],
-        similarity_percent=ai_data["similarity_percent"],
-        emoji=ai_data["emoji"],
-        summary=ai_data["summary"],
-        votes_snapshot=invites_count,
-    )
-    db.add(ai_record)
     await db.commit()
-    await db.refresh(ai_record)
-    return _to_ai_response(ai_record, user.self_quiz.answers)
+    return await _build_dashboard(db, player)

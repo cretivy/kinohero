@@ -1,31 +1,60 @@
 from pydantic import BaseModel, Field
 
 
-class RegisterUserRequest(BaseModel):
+class SubmitQuizRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
-
-
-class SelfQuizRequest(BaseModel):
+    gender: str = Field(..., pattern="^(boy|girl)$")
     answers: list[int] = Field(..., min_length=7, max_length=7)
     inviter_telegram_id: int | None = None
 
 
-class AIResultResponse(BaseModel):
-    character_name: str
+class DuelItemResponse(BaseModel):
+    id: int
+    role_1: str
+    role_2: str
     movie_title: str
-    similarity_percent: int
+    match_percent: int
     emoji: str
-    summary: str
-    votes_snapshot: int
-    fun_facts: list[str] = []
+    verdict: str
+    is_revealed: bool
+    friend_name: str | None = None  # Only shown when is_revealed == True
 
 
-class UserProfileResponse(BaseModel):
+class InviterDuelResponse(BaseModel):
+    inviter_name: str
+    unlocked: bool
+    required_invites: int
+    current_invites: int
+    role_1: str | None = None
+    role_2: str | None = None
+    movie_title: str | None = None
+    match_percent: int | None = None
+    emoji: str | None = None
+    verdict: str | None = None
+
+
+class PlayerDashboardResponse(BaseModel):
     telegram_id: int
     name: str
+    gender: str
     share_link: str
-    votes_count: int
-    min_votes_required: int
-    can_analyze: bool
-    self_completed: bool = False
-    ai_result: AIResultResponse | None = None
+    invites_count: int
+    min_friends_to_unlock_duels: int
+    duels_unlocked: bool
+    reveal_stars_price: int
+    reveal_invites_required: int
+    is_vip_free: bool
+    duels: list[DuelItemResponse] = []
+    inviter_duel: InviterDuelResponse | None = None
+
+
+class RevealInvoiceRequest(BaseModel):
+    duel_id: int
+
+
+class RevealInvoiceResponse(BaseModel):
+    invoice_url: str
+
+
+class RevealDuelRequest(BaseModel):
+    duel_id: int
