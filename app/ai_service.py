@@ -1,36 +1,30 @@
 import base64
 import json
 from collections import Counter
-from pathlib import Path
 from google import genai
 from google.genai import types
 
 from app.config import settings
 from app.questions import QUESTIONS
 
-SCENES_DIR = Path(__file__).resolve().parent.parent / "static" / "scenes"
-
 SCENE_PROMPTS: dict[str, str] = {
     "spiderman_girl": (
-        "You are given two images: Image 1 is a cinematic movie scene of Spider-Man swinging through a city "
-        "while carrying a woman. Image 2 is a photo of a real user. "
-        "Replace ONLY the woman (MJ) in Image 1 with the exact person from Image 2, preserving her real face, "
-        "facial features, hair, and likeness naturally. Keep Spider-Man, his pose holding her, the dramatic "
-        "city background, lighting, and cinematic motion blur identical to Image 1. Photorealistic movie still."
+        "Create a photorealistic 9:16 vertical cinematic movie scene featuring the exact person from this photo. "
+        "A masked red-and-blue web-slinging superhero is swinging high between city skyscrapers at golden hour "
+        "while carrying this person safely in his arms. Preserve the person's exact face, facial features, hair, "
+        "and likeness naturally, wearing stylish casual autumn clothes. Dramatic movie lighting and motion blur."
     ),
     "jack_girl": (
-        "You are given two images: Image 1 is a cinematic movie scene of Captain Jack Sparrow and a pirate woman "
-        "in a lush jungle river. Image 2 is a photo of a real user. "
-        "Replace ONLY the woman on the right in Image 1 with the exact person from Image 2, preserving her real face, "
-        "facial features, and likeness naturally while wearing the pirate outfit and hat. Keep Jack Sparrow, the pose, "
-        "and the jungle river scene identical to Image 1. Photorealistic movie still."
+        "Create a photorealistic 9:16 vertical cinematic adventure movie scene featuring the exact person from this photo. "
+        "She is dressed as a stylish pirate adventurer in a dark leather coat and pirate hat, standing side-by-side "
+        "in a misty tropical jungle river next to a charismatic eccentric pirate captain with dreadlocks and bandana. "
+        "Preserve her exact face, facial features, and likeness naturally. Cinematic film grain and lush green lighting."
     ),
     "spiderman_boy": (
-        "You are given two images: Image 1 is a cinematic movie scene of three Spider-Men hugging together at sunset. "
-        "Image 2 is a photo of a real user. "
-        "Replace ONLY the middle Spider-Man's face and head in Image 1 with the exact person from Image 2, preserving "
-        "his real face, hair, and likeness naturally while wearing the red-and-blue Spider-Man suit. Keep the left and "
-        "right Spider-Men, the hugging pose, warm sunset lighting, and background identical to Image 1. Photorealistic movie still."
+        "Create a photorealistic 9:16 vertical cinematic movie scene at warm golden sunset on a rooftop. "
+        "Three web-slinging superheroes in red-and-blue webbed suits are hugging shoulder-to-shoulder like best brothers. "
+        "The middle hero has his mask off, showing the exact face, hair, and likeness of the person from this photo, "
+        "smiling warmly, while the left and right heroes wear their red-and-blue masks. Photorealistic movie still."
     ),
 }
 
@@ -110,13 +104,13 @@ async def analyze_character_with_ai(
 
 
 async def generate_hero_scene_image(selfie_base64: str, scene_key: str) -> str:
-    """Integrate user's selfie into a movie scene using Gemini image generation."""
+    """Generate a cinematic scene featuring the user's selfie using Gemini image generation."""
     if not settings.gemini_api_key:
         raise RuntimeError("GEMINI_API_KEY sozlanmagan.")
 
-    scene_path = SCENES_DIR / f"{scene_key}.jpg"
-    if not scene_path.exists():
-        raise FileNotFoundError(f"Sahna rasmi topilmadi: {scene_key}")
+    prompt = SCENE_PROMPTS.get(scene_key)
+    if not prompt:
+        raise ValueError(f"Noto‘g‘ri sahna: {scene_key}")
 
     mime_type = "image/jpeg"
     raw_b64 = selfie_base64
@@ -128,27 +122,26 @@ async def generate_hero_scene_image(selfie_base64: str, scene_key: str) -> str:
             mime_type = "image/webp"
 
     selfie_bytes = base64.b64decode(raw_b64)
-    scene_bytes = scene_path.read_bytes()
-    prompt = SCENE_PROMPTS[scene_key]
 
     client = genai.Client(api_key=settings.gemini_api_key)
     response = await client.aio.models.generate_content(
         model="gemini-2.5-flash-image",
         contents=[
-            types.Part.from_bytes(data=scene_bytes, mime_type="image/jpeg"),
             types.Part.from_bytes(data=selfie_bytes, mime_type=mime_type),
             prompt,
         ],
         config=types.GenerateContentConfig(
-            response_modalities=["IMAGE"],
+            response_modalities=["TEXT", "IMAGE"],
         ),
     )
 
     for candidate in response.candidates or []:
-        for part in candidate.content.parts or []:
+        if not candidate.content or not candidate.content.parts:
+            continue
+        for part in candidate.content.parts:
             if part.inline_data and part.inline_data.data:
                 out_mime = part.inline_data.mime_type or "image/png"
                 out_b64 = base64.b64encode(part.inline_data.data).decode("ascii")
                 return f"data:{out_mime};base64,{out_b64}"
 
-    raise RuntimeError("AI rasm yaratib bera olmadi. Boshqa aniqroq rasm bilan urinib ko‘ring.")
+    raise RuntimeError("AI bu rasmni yarata olmadi. Iltimos, yuzingiz aniq ko‘ringan boshqa rasm yuklab ko‘ring.")
