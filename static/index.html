@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kino Qahramoni — Telegram Mini App</title>
+  <title>KinoHero — Do‘stlaring seni kim deb o‘ylaydi?</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -19,14 +19,14 @@
               '0%': { opacity: '0', transform: 'translateY(14px) scale(0.98)' },
               '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
             },
-            pulseGlow: {
-              '0%, 100%': { boxShadow: '0 0 0 0 rgba(139, 92, 246, 0.45)' },
-              '50%': { boxShadow: '0 0 24px 6px rgba(139, 92, 246, 0.65)' },
+            cinemaPulse: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.45)' },
+              '50%': { boxShadow: '0 0 26px 6px rgba(225, 29, 72, 0.55)' },
             }
           },
           animation: {
             'fade-slide': 'fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-            'pulse-glow': 'pulseGlow 2s infinite',
+            'cinema-pulse': 'cinemaPulse 2.2s infinite',
           }
         }
       }
@@ -41,27 +41,39 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
+    .film-strip {
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0px,
+        transparent 10px,
+        rgba(245, 158, 11, 0.25) 10px,
+        rgba(245, 158, 11, 0.25) 18px
+      );
+    }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 font-sans">
+<body class="min-h-screen bg-stone-50 text-stone-900 dark:bg-neutral-950 dark:text-stone-100 transition-colors duration-300 font-sans">
 
-  <!-- Background ambient glow -->
+  <!-- Cinema Spotlight Ambient Glow -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-    <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-violet-500/20 blur-3xl"></div>
-    <div class="absolute top-1/2 -right-24 w-80 h-80 rounded-full bg-fuchsia-500/15 blur-3xl"></div>
-    <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl"></div>
+    <div class="absolute -top-28 -left-20 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-80 h-80 rounded-full bg-rose-600/15 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-orange-500/10 blur-3xl"></div>
   </div>
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 px-4 py-3 flex items-center justify-between bg-white/75 dark:bg-slate-950/75 glass-card border-b border-slate-200/70 dark:border-slate-800/70">
-    <div class="flex items-center gap-2">
-      <span class="text-2xl">🎬</span>
-      <span class="font-bold tracking-tight text-base bg-gradient-to-r from-violet-500 to-fuchsia-500 bg-clip-text text-transparent">
-        Kino Qahramon
-      </span>
+  <header class="sticky top-0 z-30 px-4 py-3 flex items-center justify-between bg-white/80 dark:bg-neutral-950/80 glass-card border-b border-stone-200/80 dark:border-neutral-800/80">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-base shadow-md shadow-rose-500/20">
+        🎬
+      </div>
+      <div>
+        <span class="font-black tracking-tight text-base block leading-none">KinoHero</span>
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">Premiere</span>
+      </div>
     </div>
     <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Mavzuni almashtirish"
-      class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-200/80 dark:bg-slate-800/80 hover:scale-105 active:scale-95 transition">
+      class="w-9 h-9 rounded-full flex items-center justify-center bg-stone-200/80 dark:bg-neutral-800/90 hover:scale-105 active:scale-95 transition">
       <span id="themeIcon">☀️</span>
     </button>
   </header>
@@ -70,186 +82,217 @@
   <main class="max-w-md mx-auto px-4 py-5 pb-12">
 
     <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-xl transition-all"></div>
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-sm font-semibold shadow-2xl"></div>
 
     <!-- SCREEN 1: LOADING -->
     <section id="screen-loading" class="py-24 flex flex-col items-center justify-center text-center">
-      <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 to-fuchsia-500 animate-spin mb-4"></div>
-      <p class="text-sm text-slate-500 dark:text-slate-400">Yuklanmoqda...</p>
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-600 animate-spin mb-4"></div>
+      <p class="text-sm text-stone-500 dark:text-neutral-400 font-medium">Kino zaliga kirilmoqda...</p>
     </section>
 
     <!-- SCREEN 2: ONBOARDING (ENTER NAME) -->
     <section id="screen-onboarding" class="hidden animate-fade-slide">
-      <div class="rounded-3xl p-6 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-3xl shadow-lg mb-5">
-          🎭
-        </div>
-        <h1 class="text-2xl font-extrabold leading-tight mb-2">
-          Do‘stlaring seni qaysi kino qahramoniga o‘xshatadi?
-        </h1>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
-          Ismingni yoz, unikal havolangni ol va do‘stlaringga yubor. Kamida 3 ta do‘sting 7 ta kulgili savolga javob bergach, AI seni qaysi qahramonga o‘xshashingni aniqlaydi!
-        </p>
-
-        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
-          <div>
-            <label for="nameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Ismingiz
-            </label>
-            <input id="nameInput" type="text" required maxlength="60" placeholder="Masalan: Sardor"
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 text-base font-medium transition" />
+      <div class="rounded-3xl overflow-hidden bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-2xl">
+        <div class="h-2 w-full film-strip bg-neutral-900"></div>
+        <div class="p-6">
+          <div class="flex items-center gap-3 mb-5">
+            <img id="onboardAvatar" class="hidden w-14 h-14 rounded-2xl object-cover border-2 border-amber-500 shadow-md" alt="Avatar" />
+            <div id="onboardEmoji" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-3xl shadow-lg">
+              🍿
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Kino Kasting</span>
+              <h1 class="text-xl font-black leading-tight">
+                Sen qaysi kino qahramonisan?
+              </h1>
+            </div>
           </div>
-          <button type="submit" id="registerBtn"
-            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-base shadow-lg shadow-violet-500/25 hover:opacity-95 active:scale-[0.98] transition">
-            Havola yaratish 🚀
-          </button>
-        </form>
+
+          <p class="text-sm text-stone-600 dark:text-neutral-400 mb-6 leading-relaxed">
+            Ismingni yoz, shaxsiy havolangni ol va do‘stlaringga yubor. Kamida <b>3 ta do‘sting</b> 7 ta kulgili savolga javob bergach, sening <b>Kino Afishang</b> ochiladi!
+          </p>
+
+          <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
+            <div>
+              <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1.5">
+                Afishadagi ismingiz
+              </label>
+              <input id="nameInput" type="text" required maxlength="60" placeholder="Masalan: Sardor"
+                class="w-full px-4 py-3.5 rounded-2xl bg-stone-100 dark:bg-neutral-800 border border-stone-200 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-semibold transition" />
+            </div>
+            <button type="submit" id="registerBtn"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-extrabold text-base shadow-lg shadow-rose-500/25 hover:opacity-95 active:scale-[0.98] transition">
+              Chipta olish 🎟️
+            </button>
+          </form>
+        </div>
       </div>
     </section>
 
     <!-- SCREEN 3: OWNER DASHBOARD -->
     <section id="screen-dashboard" class="hidden space-y-4 animate-fade-slide">
-      <!-- Profile & Link Card -->
-      <div class="rounded-3xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-violet-500">Sening sahifang</p>
-            <h2 id="dashUserName" class="text-xl font-extrabold">Salom!</h2>
+      <!-- Profile & Link Ticket -->
+      <div class="rounded-3xl overflow-hidden bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
+        <div class="h-2 w-full film-strip bg-neutral-900"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <img id="dashAvatar" class="hidden w-12 h-12 rounded-2xl object-cover border-2 border-amber-500" alt="Avatar" />
+              <div id="dashAvatarFallback" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-white font-black text-lg">
+                🎬
+              </div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Bosh rolda</p>
+                <h2 id="dashUserName" class="text-lg font-black leading-tight">Salom!</h2>
+              </div>
+            </div>
+            <button onclick="openEditName()" class="text-xs px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-neutral-800 text-stone-600 dark:text-neutral-300 font-semibold hover:opacity-80">
+              ✏️ Ism
+            </button>
           </div>
-          <button onclick="openEditName()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium hover:opacity-80">
-            ✏️ Tahrirlash
+
+          <p class="text-sm text-stone-600 dark:text-neutral-400 mb-3">
+            Havolani do‘stlaringga yubor — ular sen haqingda 7 ta savolga ovoz berishsin:
+          </p>
+
+          <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-stone-100 dark:bg-neutral-800/90 border border-stone-200 dark:border-neutral-700 mb-3">
+            <input id="shareLinkInput" type="text" readonly
+              class="w-full bg-transparent text-xs font-mono text-stone-700 dark:text-neutral-300 focus:outline-none truncate" />
+            <button onclick="copyShareLink()"
+              class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-700 text-xs font-bold shadow-sm active:scale-95 transition">
+              Nusxalash
+            </button>
+          </div>
+
+          <button onclick="shareOnTelegram()"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-extrabold text-sm shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <span>📤</span> Do‘stlarga ulashish
           </button>
         </div>
-
-        <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
-          Quyidagi havolani do‘stlaringga yubor. Ular sen haqingda 7 ta savolga javob berishadi:
-        </p>
-
-        <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 mb-4">
-          <input id="shareLinkInput" type="text" readonly
-            class="w-full bg-transparent text-xs font-mono text-slate-700 dark:text-slate-300 focus:outline-none truncate" />
-          <button onclick="copyShareLink()"
-            class="shrink-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 text-xs font-bold shadow-sm active:scale-95 transition">
-            Nusxalash
-          </button>
-        </div>
-
-        <button onclick="shareOnTelegram()"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
-          <span>📤</span> Do‘stlarga ulashish
-        </button>
       </div>
 
-      <!-- Votes Progress & AI Unlock Card -->
-      <div class="rounded-3xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <!-- Votes Progress & Unlock -->
+      <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-sm font-bold">Do‘stlar ovozi</span>
-          <span id="votesBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400">
+          <span class="text-sm font-extrabold">Do‘stlar ovozi</span>
+          <span id="votesBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
             0 / 3 ta
           </span>
         </div>
 
-        <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-3">
-          <div id="votesProgressBar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500" style="width: 0%"></div>
+        <div class="w-full h-3 rounded-full bg-stone-200 dark:bg-neutral-800 overflow-hidden mb-3">
+          <div id="votesProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-600 transition-all duration-500" style="width: 0%"></div>
         </div>
 
-        <p id="votesHint" class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-          Natijani ochish uchun yana 3 ta do‘sting ovoz berishi kerak.
+        <p id="votesHint" class="text-xs text-stone-500 dark:text-neutral-400 mb-4">
+          Afishani ochish uchun yana 3 ta do‘sting ovoz berishi kerak.
         </p>
 
         <button id="analyzeBtn" onclick="handleAnalyze()" disabled
-          class="w-full py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+          class="w-full py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-stone-200 dark:bg-neutral-800 text-stone-500 dark:text-neutral-400">
           <span id="analyzeBtnIcon">🔒</span>
-          <span id="analyzeBtnText">Natijani AI orqali ko‘rish</span>
+          <span id="analyzeBtnText">Kino Afishamni ko‘rish</span>
         </button>
       </div>
     </section>
 
     <!-- SCREEN 4: FRIEND QUIZ (7 QUESTIONS) -->
     <section id="screen-quiz" class="hidden animate-fade-slide">
-      <!-- Progress Bar -->
       <div class="mb-5">
-        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-          <span id="quizTargetLabel" class="text-violet-500 truncate max-w-[70%]">Do‘stingiz haqida test</span>
-          <span id="quizStepLabel" class="text-slate-500 dark:text-slate-400">1 / 7</span>
+        <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+          <span id="quizTargetLabel" class="text-amber-600 dark:text-amber-400 truncate max-w-[70%]">Do‘stingiz haqida test</span>
+          <span id="quizStepLabel" class="text-stone-500 dark:text-neutral-400">1 / 7</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="quizProgressBar" class="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-500 transition-all duration-300" style="width: 14%"></div>
+        <div class="w-full h-2.5 rounded-full bg-stone-200 dark:bg-neutral-800 overflow-hidden">
+          <div id="quizProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-600 transition-all duration-300" style="width: 14%"></div>
         </div>
       </div>
 
-      <!-- Question Card -->
-      <div id="quizCard" class="rounded-3xl p-6 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl">
-        <h2 id="questionText" class="text-lg font-extrabold leading-snug mb-5"></h2>
+      <div id="quizCard" class="rounded-3xl p-6 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
+        <h2 id="questionText" class="text-lg font-black leading-snug mb-5"></h2>
         <div id="optionsContainer" class="space-y-3"></div>
 
         <div class="mt-6 flex items-center justify-between">
           <button id="prevQuestionBtn" onclick="prevQuestion()"
-            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            class="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 dark:text-neutral-400 hover:bg-stone-100 dark:hover:bg-neutral-800 transition">
             ← Orqaga
           </button>
-          <span class="text-[11px] text-slate-400">Variantni tanlang</span>
+          <span class="text-[11px] text-stone-400">Variantni bosing</span>
         </div>
       </div>
     </section>
 
     <!-- SCREEN 5: QUIZ SUBMITTED / THANK YOU -->
     <section id="screen-thankyou" class="hidden animate-fade-slide">
-      <div class="rounded-3xl p-6 text-center bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl">
-        <div class="text-5xl mb-4">🎉</div>
-        <h2 id="thankYouTitle" class="text-2xl font-extrabold mb-2">Ovozingiz qabul qilindi!</h2>
-        <p id="thankYouDesc" class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+      <div class="rounded-3xl p-6 text-center bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
+        <div class="text-5xl mb-4">🍿</div>
+        <h2 id="thankYouTitle" class="text-2xl font-black mb-2">Ovozingiz qabul qilindi!</h2>
+        <p id="thankYouDesc" class="text-sm text-stone-600 dark:text-neutral-400 mb-6">
           Endi o‘zingiz ham do‘stlaringizdan sizni qaysi kino qahramoniga o‘xshatishini bilib oling!
         </p>
         <button onclick="switchToOwnGame()"
-          class="w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-base shadow-lg shadow-violet-500/25 active:scale-[0.98] transition">
-          🎮 O‘zim ham o‘ynayman!
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-extrabold text-base shadow-lg shadow-rose-500/25 active:scale-[0.98] transition">
+          🎬 O‘zim ham o‘ynayman!
         </button>
       </div>
     </section>
 
-    <!-- SCREEN 6: AI RESULT + STORY CARD -->
+    <!-- SCREEN 6: CINEMA POSTER RESULT + STORY CARD -->
     <section id="screen-result" class="hidden space-y-4 animate-fade-slide">
-      <div class="rounded-3xl p-6 bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900 text-white border border-violet-500/30 shadow-2xl relative overflow-hidden">
-        <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-fuchsia-500/20 blur-2xl"></div>
-
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-bold uppercase tracking-widest text-violet-300">AI Tahlil Natijasi</span>
-          <span id="resPercentBadge" class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 font-extrabold text-sm border border-amber-400/30">
-            89% moslik
-          </span>
-        </div>
-
-        <div class="flex items-center gap-4 mb-4">
-          <div id="resEmoji" class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-4xl shrink-0">
-            🎬
+      <div class="rounded-3xl overflow-hidden bg-gradient-to-b from-neutral-900 via-stone-900 to-black text-white border border-amber-500/30 shadow-2xl">
+        <div class="h-2.5 w-full film-strip bg-black"></div>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">🎟️ KINO AFISHA</span>
+            <span id="resPercentBadge" class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 font-black text-xs border border-rose-500/40">
+              89% MOSLIK
+            </span>
           </div>
-          <div>
-            <h2 id="resCharacter" class="text-2xl font-black leading-tight">Qahramon</h2>
-            <p id="resMovie" class="text-sm text-violet-200 font-medium">Kino nomi</p>
+
+          <div class="flex items-center gap-4 mb-5">
+            <div class="relative shrink-0">
+              <img id="resAvatar" class="hidden w-16 h-16 rounded-2xl object-cover border-2 border-amber-400 shadow-lg" alt="Avatar" />
+              <div id="resEmojiBox" class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-4xl">
+                🎬
+              </div>
+              <span id="resCornerEmoji" class="hidden absolute -bottom-2 -right-2 w-7 h-7 rounded-full bg-neutral-900 border border-amber-400 flex items-center justify-center text-sm">
+                🎬
+              </span>
+            </div>
+            <div>
+              <h2 id="resCharacter" class="text-2xl font-black leading-tight text-amber-50">Qahramon</h2>
+              <p id="resMovie" class="text-sm text-amber-300 font-semibold">«Kino nomi»</p>
+            </div>
+          </div>
+
+          <p id="resSummary" class="text-sm leading-relaxed text-stone-200 bg-white/5 rounded-2xl p-4 border border-white/10 mb-4">
+            Tahlil matni...
+          </p>
+
+          <!-- Fun Facts from Friends -->
+          <div id="resFactsWrap" class="hidden space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-stone-400">Do‘stlaring nima dedi:</p>
+            <div id="resFactsList" class="space-y-1.5"></div>
           </div>
         </div>
-
-        <p id="resSummary" class="text-sm leading-relaxed text-slate-200 bg-white/5 rounded-2xl p-4 border border-white/10">
-          Tahlil matni...
-        </p>
+        <div class="h-2.5 w-full film-strip bg-black"></div>
       </div>
 
-      <!-- Canvas Story Download -->
-      <div class="rounded-3xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl space-y-3">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Instagram / Telegram Story uchun karta
+      <!-- Story Poster Preview & Download -->
+      <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl space-y-3">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-neutral-400">
+          Instagram / Telegram Story uchun Afisha
         </p>
         <div class="flex justify-center">
           <canvas id="storyCanvas" width="1080" height="1920"
-            class="w-48 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700"></canvas>
+            class="w-52 rounded-2xl shadow-xl border border-stone-200 dark:border-neutral-700"></canvas>
         </div>
         <button onclick="downloadStoryImage()"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-extrabold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
           <span>📥</span> Story uchun rasmni yuklab olish
         </button>
         <button onclick="showDashboard()"
-          class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm active:scale-[0.98] transition">
+          class="w-full py-3 rounded-2xl bg-stone-100 dark:bg-neutral-800 text-stone-700 dark:text-neutral-300 font-bold text-sm active:scale-[0.98] transition">
           ← Bosh sahifaga qaytish
         </button>
       </div>
@@ -265,7 +308,7 @@
     }
 
     const state = {
-      botUsername: 'kino_qahramon_bot',
+      botUsername: 'K1noHeroBot',
       minVotes: 3,
       questions: [],
       profile: null,
@@ -274,6 +317,7 @@
       currentStep: 0,
       answers: new Array(7).fill(null),
       aiResult: null,
+      avatarUrl: tg?.initDataUnsafe?.user?.photo_url || null,
     };
 
     // --- THEME ---
@@ -307,12 +351,24 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
+    function applyUserAvatar() {
+      if (!state.avatarUrl) return;
+      const onboardAvatar = document.getElementById('onboardAvatar');
+      onboardAvatar.src = state.avatarUrl;
+      onboardAvatar.classList.remove('hidden');
+      document.getElementById('onboardEmoji').classList.add('hidden');
+
+      const dashAvatar = document.getElementById('dashAvatar');
+      dashAvatar.src = state.avatarUrl;
+      dashAvatar.classList.remove('hidden');
+      document.getElementById('dashAvatarFallback').classList.add('hidden');
+    }
+
     function getAuthHeaders() {
       const headers = { 'Content-Type': 'application/json' };
       if (tg?.initData) {
         headers['X-Telegram-Init-Data'] = tg.initData;
       } else {
-        // Local dev fallback (?dev_user=101)
         const params = new URLSearchParams(window.location.search);
         const devId = params.get('dev_user') || '1001';
         headers['X-Dev-User-Id'] = devId;
@@ -336,6 +392,7 @@
     // --- INITIALIZATION ---
     async function initApp() {
       initTheme();
+      applyUserAvatar();
       try {
         const boot = await apiFetch('/api/bootstrap');
         state.botUsername = boot.bot_username;
@@ -376,7 +433,7 @@
 
       const btn = document.getElementById('registerBtn');
       btn.disabled = true;
-      btn.textContent = 'Saqlanmoqda...';
+      btn.textContent = 'Tayyorlanmoqda...';
 
       try {
         state.profile = await apiFetch('/api/me', {
@@ -389,7 +446,7 @@
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Havola yaratish 🚀';
+        btn.textContent = 'Chipta olish 🎟️';
       }
     }
 
@@ -400,7 +457,7 @@
 
     function renderDashboard() {
       const p = state.profile;
-      document.getElementById('dashUserName').textContent = `Salom, ${p.name}!`;
+      document.getElementById('dashUserName').textContent = p.name;
       document.getElementById('shareLinkInput').value = p.share_link;
 
       const pct = Math.min(100, Math.round((p.votes_count / p.min_votes_required) * 100));
@@ -414,17 +471,17 @@
 
       if (p.can_analyze) {
         analyzeBtn.disabled = false;
-        analyzeBtn.className = 'w-full py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg animate-pulse-glow active:scale-[0.98]';
-        analyzeIcon.textContent = '🔮';
-        analyzeText.textContent = p.ai_result ? 'AI Natijani ko‘rish' : 'Natijani AI orqali ko‘rish';
-        hint.textContent = 'Tabriklaymiz! Endi AI tahlilini ochishingiz mumkin.';
+        analyzeBtn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg animate-cinema-pulse active:scale-[0.98]';
+        analyzeIcon.textContent = '🎬';
+        analyzeText.textContent = p.ai_result ? 'Kino Afishamni ochish' : 'Natijani ko‘rish';
+        hint.textContent = 'Tabriklaymiz! Endi Kino Afishangizni ochishingiz mumkin.';
       } else {
         const left = p.min_votes_required - p.votes_count;
         analyzeBtn.disabled = true;
-        analyzeBtn.className = 'w-full py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+        analyzeBtn.className = 'w-full py-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-stone-200 dark:bg-neutral-800 text-stone-500 dark:text-neutral-400';
         analyzeIcon.textContent = '🔒';
-        analyzeText.textContent = 'Natijani AI orqali ko‘rish';
-        hint.textContent = `Natijani ochish uchun yana ${left} ta do‘sting ovoz berishi kerak.`;
+        analyzeText.textContent = 'Kino Afishamni ko‘rish';
+        hint.textContent = `Afishani ochish uchun yana ${left} ta do‘sting ovoz berishi kerak.`;
       }
     }
 
@@ -499,14 +556,14 @@
         btn.onclick = () => selectOption(idx);
         btn.className = `w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3 active:scale-[0.98] ${
           isSelected
-            ? 'bg-violet-600 text-white border-violet-500 shadow-lg shadow-violet-500/25'
-            : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-violet-400'
+            ? 'bg-gradient-to-r from-amber-500 to-rose-600 text-white border-transparent shadow-lg shadow-rose-500/20'
+            : 'bg-stone-50 dark:bg-neutral-800/80 border-stone-200 dark:border-neutral-700 hover:border-amber-400'
         }`;
         btn.innerHTML = `
-          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${
-            isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
+            isSelected ? 'bg-white/20 text-white' : 'bg-stone-200 dark:bg-neutral-700 text-stone-600 dark:text-neutral-300'
           }">${letters[idx]}</span>
-          <span class="text-sm font-medium leading-snug">${opt}</span>
+          <span class="text-sm font-semibold leading-snug">${opt}</span>
         `;
         container.appendChild(btn);
       });
@@ -560,32 +617,72 @@
       loadMyProfile();
     }
 
-    // --- AI ANALYSIS & STORY CANVAS ---
+    // --- RESULT & CINEMA POSTER CANVAS ---
     async function handleAnalyze() {
       const btn = document.getElementById('analyzeBtn');
       const textEl = document.getElementById('analyzeBtnText');
       btn.disabled = true;
-      textEl.textContent = 'AI tahlil qilmoqda... ⏳';
+      textEl.textContent = 'Kino afishasi tayyorlanmoqda... 🎬';
 
       try {
         const res = await apiFetch('/api/analyze', { method: 'POST' });
         state.aiResult = res;
-        renderResult(res);
+        await renderResult(res);
         showScreen('result');
       } catch (err) {
         showToast(err.message);
         btn.disabled = false;
-        textEl.textContent = 'Natijani AI orqali ko‘rish';
+        textEl.textContent = 'Kino Afishamni ko‘rish';
       }
     }
 
-    function renderResult(res) {
-      document.getElementById('resEmoji').textContent = res.emoji || '🎬';
+    async function renderResult(res) {
       document.getElementById('resCharacter').textContent = res.character_name;
-      document.getElementById('resMovie').textContent = res.movie_title;
-      document.getElementById('resPercentBadge').textContent = `${res.similarity_percent}% moslik`;
+      document.getElementById('resMovie').textContent = `«${res.movie_title}»`;
+      document.getElementById('resPercentBadge').textContent = `${res.similarity_percent}% MOSLIK`;
       document.getElementById('resSummary').textContent = res.summary;
-      drawStoryCanvas(res);
+
+      const resAvatar = document.getElementById('resAvatar');
+      const resEmojiBox = document.getElementById('resEmojiBox');
+      const resCornerEmoji = document.getElementById('resCornerEmoji');
+
+      if (state.avatarUrl) {
+        resAvatar.src = state.avatarUrl;
+        resAvatar.classList.remove('hidden');
+        resEmojiBox.classList.add('hidden');
+        resCornerEmoji.textContent = res.emoji || '🎬';
+        resCornerEmoji.classList.remove('hidden');
+      } else {
+        resEmojiBox.textContent = res.emoji || '🎬';
+      }
+
+      const factsWrap = document.getElementById('resFactsWrap');
+      const factsList = document.getElementById('resFactsList');
+      factsList.innerHTML = '';
+      if (res.fun_facts && res.fun_facts.length > 0) {
+        factsWrap.classList.remove('hidden');
+        res.fun_facts.forEach(fact => {
+          const item = document.createElement('div');
+          item.className = 'text-xs font-medium text-amber-100/90 bg-white/5 px-3 py-2 rounded-xl border border-white/10';
+          item.textContent = fact;
+          factsList.appendChild(item);
+        });
+      } else {
+        factsWrap.classList.add('hidden');
+      }
+
+      await drawStoryCanvas(res);
+    }
+
+    function loadSafeImage(url) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
     }
 
     function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -594,8 +691,7 @@
       let currentY = y;
       for (let i = 0; i < words.length; i++) {
         const testLine = line + words[i] + ' ';
-        const metrics = ctx.measureText(testLine);
-        if (metrics.width > maxWidth && i > 0) {
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
           ctx.fillText(line.trim(), x, currentY);
           line = words[i] + ' ';
           currentY += lineHeight;
@@ -606,102 +702,157 @@
       if (line.trim()) {
         ctx.fillText(line.trim(), x, currentY);
       }
+      return currentY + lineHeight;
     }
 
-    function drawStoryCanvas(res) {
+    async function drawStoryCanvas(res) {
       const canvas = document.getElementById('storyCanvas');
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
 
-      // Gradient Background
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#0f0728');
-      grad.addColorStop(0.5, '#2e1065');
+      // Cinema Dark Poster Background
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#110907');
+      grad.addColorStop(0.45, '#1c1210');
       grad.addColorStop(1, '#09090b');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Decorative Glows
-      const glow1 = ctx.createRadialGradient(220, 320, 20, 220, 320, 420);
-      glow1.addColorStop(0, 'rgba(168, 85, 247, 0.35)');
-      glow1.addColorStop(1, 'rgba(168, 85, 247, 0)');
-      ctx.fillStyle = glow1;
+      // Spotlight glows
+      const glowTop = ctx.createRadialGradient(W / 2, 420, 40, W / 2, 420, 560);
+      glowTop.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+      glowTop.addColorStop(0.55, 'rgba(225, 29, 72, 0.14)');
+      glowTop.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glowTop;
       ctx.fillRect(0, 0, W, H);
 
-      const glow2 = ctx.createRadialGradient(860, 1450, 20, 860, 1450, 460);
-      glow2.addColorStop(0, 'rgba(245, 158, 11, 0.25)');
-      glow2.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      ctx.fillStyle = glow2;
-      ctx.fillRect(0, 0, W, H);
+      // Film Strip Perforations (Left & Right)
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+      for (let y = 70; y < H - 70; y += 64) {
+        ctx.beginPath();
+        ctx.roundRect(24, y, 22, 34, 6);
+        ctx.roundRect(W - 46, y, 22, 34, 6);
+        ctx.fill();
+      }
 
-      // Header Tag
+      // Poster Outer Frame
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(74, 74, W - 148, H - 148, 36);
+      ctx.stroke();
+
+      // Top Premiere Label
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#c4b5fd';
-      ctx.font = 'bold 38px Inter, system-ui, sans-serif';
-      ctx.fillText('DO‘STLARIM MENI KIM DEB O‘YLAYDI?', W / 2, 220);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '800 32px Inter, system-ui, sans-serif';
+      ctx.fillText('★  KINOHERO PREMIERE  ★', W / 2, 165);
+
+      ctx.fillStyle = '#a8a29e';
+      ctx.font = '700 28px Inter, system-ui, sans-serif';
+      ctx.fillText('DO‘STLARIM TALQINIGA KO‘RA BOSH ROLDA', W / 2, 225);
 
       // User Name
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 64px Inter, system-ui, sans-serif';
-      ctx.fillText(state.profile?.name || 'Men', W / 2, 315);
+      ctx.font = '900 66px Inter, system-ui, sans-serif';
+      ctx.fillText((state.profile?.name || 'MEN').toUpperCase(), W / 2, 310);
 
-      // Emoji Circle
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.beginPath();
-      ctx.arc(W / 2, 570, 150, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = '150px Apple Color Emoji, Segoe UI Emoji, sans-serif';
-      ctx.fillText(res.emoji || '🎬', W / 2, 625);
+      // Avatar or Emoji Circle
+      const avatarImg = await loadSafeImage(state.avatarUrl);
+      const centerX = W / 2;
+      const centerY = 520;
+      const radius = 145;
 
-      // Similarity Badge
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
+      ctx.save();
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 210, 770, 420, 92, 46);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
-      ctx.lineWidth = 4;
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.clip();
+      if (avatarImg) {
+        ctx.drawImage(avatarImg, centerX - radius, centerY - radius, radius * 2, radius * 2);
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+        ctx.font = '140px Apple Color Emoji, Segoe UI Emoji, sans-serif';
+        ctx.fillText(res.emoji || '🎬', centerX, centerY + 50);
+      }
+      ctx.restore();
+
+      // Gold ring around avatar
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius + 4, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = '#fcd34d';
-      ctx.font = '900 46px Inter, system-ui, sans-serif';
-      ctx.fillText(`${res.similarity_percent}% O‘XSHASHLIK`, W / 2, 832);
-
-      // Character Name & Movie
+      // Similarity Stamp
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 190, 695, 380, 78, 39);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 78px Inter, system-ui, sans-serif';
-      ctx.fillText(res.character_name, W / 2, 990);
+      ctx.font = '900 40px Inter, system-ui, sans-serif';
+      ctx.fillText(`${res.similarity_percent}% MOSLIK`, W / 2, 748);
 
-      ctx.fillStyle = '#d8b4fe';
-      ctx.font = '600 44px Inter, system-ui, sans-serif';
-      ctx.fillText(`«${res.movie_title}»`, W / 2, 1065);
+      // Character & Movie Title
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '900 76px Inter, system-ui, sans-serif';
+      ctx.fillText(`${res.emoji || ''} ${res.character_name}`, W / 2, 885);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '700 42px Inter, system-ui, sans-serif';
+      ctx.fillText(`«${res.movie_title}»`, W / 2, 955);
 
       // Summary Box
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
       ctx.beginPath();
-      ctx.roundRect(90, 1150, W - 180, 440, 40);
+      ctx.roundRect(110, 1020, W - 220, 340, 32);
       ctx.fill();
 
-      ctx.fillStyle = '#f1f5f9';
-      ctx.font = '500 40px Inter, system-ui, sans-serif';
-      wrapText(ctx, res.summary, W / 2, 1245, W - 260, 58);
+      ctx.fillStyle = '#f5f5f4';
+      ctx.font = '500 38px Inter, system-ui, sans-serif';
+      wrapText(ctx, res.summary, W / 2, 1105, W - 290, 54);
 
-      // Footer Watermark
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 34px Inter, system-ui, sans-serif';
-      ctx.fillText(`Sen ham sinab ko‘r: @${state.botUsername}`, W / 2, 1770);
+      // Fun Facts Section
+      if (res.fun_facts && res.fun_facts.length > 0) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 30px Inter, system-ui, sans-serif';
+        ctx.fillText('DO‘STLAR FIKRI:', W / 2, 1435);
+
+        ctx.fillStyle = '#e7e5e4';
+        ctx.font = '600 31px Inter, system-ui, sans-serif';
+        let fy = 1495;
+        res.fun_facts.slice(0, 3).forEach(fact => {
+          ctx.fillText(fact, W / 2, fy);
+          fy += 54;
+        });
+      }
+
+      // Ticket Bottom Divider & Bot Handle
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.setLineDash([14, 14]);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(110, 1705);
+      ctx.lineTo(W - 110, 1705);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#d6d3d1';
+      ctx.font = '700 36px Inter, system-ui, sans-serif';
+      ctx.fillText(`Sen ham o‘z afishangni ol → @${state.botUsername}`, W / 2, 1785);
     }
 
     function downloadStoryImage() {
       const canvas = document.getElementById('storyCanvas');
       const dataUrl = canvas.toDataURL('image/png');
       const link = document.createElement('a');
-      link.download = 'kino-qahramon-story.png';
+      link.download = 'kinohero-afisha.png';
       link.href = dataUrl;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast('Rasm yuklab olindi! 📥');
+      showToast('Afisha yuklab olindi! 📥');
     }
 
     initApp();

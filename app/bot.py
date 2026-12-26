@@ -1,13 +1,31 @@
 from aiogram import Bot, Dispatcher, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
-from aiogram.filters import CommandStart
+from aiogram.filters import Command, CommandStart
 from aiogram.filters.command import CommandObject
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from sqlalchemy import func, select
 
 from app.config import settings
+from app.database import async_session_maker
+from app.models import AIResult, User, Vote
 
 router = Router()
+
+
+@router.message(Command("stats"))
+async def cmd_stats(message: Message) -> None:
+    async with async_session_maker() as db:
+        users_count = int((await db.execute(select(func.count(User.id)))).scalar_one() or 0)
+        votes_count = int((await db.execute(select(func.count(Vote.id)))).scalar_one() or 0)
+        results_count = int((await db.execute(select(func.count(AIResult.id)))).scalar_one() or 0)
+
+    await message.answer(
+        "📊 <b>KinoHero Jonli Statistika</b>\n\n"
+        f"👤 Jami o‘yinchilar: <b>{users_count}</b> ta\n"
+        f"🗳 Jami ovozlar: <b>{votes_count}</b> ta\n"
+        f"🎬 Ochilgan AI natijalar: <b>{results_count}</b> ta"
+    )
 
 
 @router.message(CommandStart())
@@ -15,7 +33,6 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
     payload = (command.args or "").strip()
     base_url = settings.webapp_url.rstrip("/")
 
-    # Agar do'sti ?start=<user_id> havolasi orqali kirgan bo'lsa
     if payload.isdigit() and int(payload) != (message.from_user.id if message.from_user else 0):
         target_id = payload
         webapp_url = f"{base_url}/?target={target_id}"
@@ -44,7 +61,6 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
         )
         return
 
-    # Asosiy foydalanuvchi uchun oddiy /start
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [

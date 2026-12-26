@@ -12,6 +12,7 @@ class AIResultResponse(BaseModel):
     emoji: str
     summary: str
     votes_snapshot: int
+    fun_facts: list[str] = []
 
 
 class UserProfileResponse(BaseModel):

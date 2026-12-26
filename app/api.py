@@ -1,3 +1,4 @@
+from collections import Counter
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,6 +21,31 @@ from app.telegram_auth import TelegramWebAppUser, get_current_tg_user
 
 router = APIRouter(prefix="/api", tags=["MiniApp API"])
 
+_FACT_LABELS: dict[int, tuple[str, str]] = {
+    0: ("⚡", "Muammo chiqsa"),
+    3: ("💸", "1 mln $ bersa"),
+    4: ("😅", "Zaif tomoni"),
+    5: ("🎬", "Hayot janri"),
+}
+
+
+def _build_fun_facts(votes: list[Vote]) -> list[str]:
+    if not votes:
+        return []
+    total = len(votes)
+    facts: list[str] = []
+    for q_idx, (icon, label) in _FACT_LABELS.items():
+        counts = Counter(
+            v.answers[q_idx] for v in votes if len(v.answers) > q_idx and 0 <= v.answers[q_idx] < 4
+        )
+        if not counts:
+            continue
+        opt_idx, cnt = counts.most_common(1)[0]
+        pct = round((cnt / total) * 100)
+        option_text = QUESTIONS[q_idx]["options"][opt_idx]
+        facts.append(f"{icon} {label} ({pct}%): «{option_text}»")
+    return facts[:3]
+
 
 def _build_share_link(telegram_id: int) -> str:
     return f"https://t.me/{settings.bot_username}?start={telegram_id}"
@@ -30,7 +56,7 @@ async def _get_votes_count(db: AsyncSession, user_id: int) -> int:
     return int(result.scalar_one() or 0)
 
 
-def _to_ai_response(ai: AIResult | None) -> AIResultResponse | None:
+def _to_ai_response(ai: AIResult | None, votes: list[Vote] | None = None) -> AIResultResponse | None:
     if not ai:
         return None
     return AIResultResponse(
@@ -40,6 +66,7 @@ def _to_ai_response(ai: AIResult | None) -> AIResultResponse | None:
         emoji=ai.emoji,
         summary=ai.summary,
         votes_snapshot=ai.votes_snapshot,
+        fun_facts=_build_fun_facts(votes or []),
     )
 
 
@@ -57,12 +84,16 @@ async def get_my_profile(
     tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = select(User).options(selectinload(User.ai_result)).where(User.telegram_id == tg_user.id)
+    stmt = (
+        select(User)
+        .options(selectinload(User.ai_result), selectinload(User.votes_received))
+        .where(User.telegram_id == tg_user.id)
+    )
     user = (await db.execute(stmt)).scalar_one_or_none()
     if not user:
         return None
 
-    votes_count = await _get_votes_count(db, user.id)
+    votes_count = len(user.votes_received)
     return UserProfileResponse(
         telegram_id=user.telegram_id,
         name=user.name,
@@ -70,7 +101,7 @@ async def get_my_profile(
         votes_count=votes_count,
         min_votes_required=settings.min_votes_required,
         can_analyze=votes_count >= settings.min_votes_required,
-        ai_result=_to_ai_response(user.ai_result),
+        ai_result=_to_ai_response(user.ai_result, user.votes_received),
     )
 
 
@@ -84,7 +115,11 @@ async def register_or_update_me(
     if not clean_name:
         raise HTTPException(status_code=400, detail="Ism bo‘sh bo‘lishi mumkin emas.")
 
-    stmt = select(User).options(selectinload(User.ai_result)).where(User.telegram_id == tg_user.id)
+    stmt = (
+        select(User)
+        .options(selectinload(User.ai_result), selectinload(User.votes_received))
+        .where(User.telegram_id == tg_user.id)
+    )
     user = (await db.execute(stmt)).scalar_one_or_none()
 
     if user:
@@ -109,7 +144,7 @@ async def register_or_update_me(
         votes_count=votes_count,
         min_votes_required=settings.min_votes_required,
         can_analyze=votes_count >= settings.min_votes_required,
-        ai_result=_to_ai_response(user.ai_result),
+        ai_result=_to_ai_response(user.ai_result, user.votes_received if user.id else []),
     )
 
 
@@ -192,7 +227,6 @@ async def submit_vote(
 
     votes_count = await _get_votes_count(db, target.id)
 
-    # Foydalanuvchiga Telegram orqali xabar yuborish (ixtiyoriy, xatolik bo'lsa o'tkazib yuboradi)
     bot = getattr(request.app.state, "bot", None)
     if bot is not None:
         try:
@@ -200,7 +234,7 @@ async def submit_vote(
                 text = (
                     f"🎉 <b>Tabriklaymiz, {target.name}!</b>\n\n"
                     f"Kamida {settings.min_votes_required} ta do‘stingiz ovoz berdi! "
-                    "Endi Mini App'ga kirib AI natijangizni ko‘rishingiz mumkin 🎬"
+                    "Endi Mini App'ga kirib Kino Afisha natijangizni ko‘rishingiz mumkin 🎬"
                 )
             else:
                 text = (
@@ -239,9 +273,8 @@ async def analyze_my_character(
             detail=f"Natijani ochish uchun kamida {settings.min_votes_required} ta do‘stingiz ovoz berishi kerak.",
         )
 
-    # Agar ovozlar soni o'zgarmagan bo'lsa, keshlangan natijani qaytarish
     if user.ai_result and user.ai_result.votes_snapshot == votes_count:
-        return _to_ai_response(user.ai_result)
+        return _to_ai_response(user.ai_result, user.votes_received)
 
     votes_answers = [v.answers for v in user.votes_received]
     try:
@@ -274,4 +307,4 @@ async def analyze_my_character(
 
     await db.commit()
     await db.refresh(ai_record)
-    return _to_ai_response(ai_record)
+    return _to_ai_response(ai_record, user.votes_received)
