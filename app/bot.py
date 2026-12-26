@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from app.config import settings
 from app.database import async_session_maker
-from app.models import AIResult, User, Vote
+from app.models import AIResult, Referral, SelfQuiz, User
 
 router = Router()
 
@@ -17,13 +17,15 @@ router = Router()
 async def cmd_stats(message: Message) -> None:
     async with async_session_maker() as db:
         users_count = int((await db.execute(select(func.count(User.id)))).scalar_one() or 0)
-        votes_count = int((await db.execute(select(func.count(Vote.id)))).scalar_one() or 0)
+        quizzes_count = int((await db.execute(select(func.count(SelfQuiz.id)))).scalar_one() or 0)
+        referrals_count = int((await db.execute(select(func.count(Referral.id)))).scalar_one() or 0)
         results_count = int((await db.execute(select(func.count(AIResult.id)))).scalar_one() or 0)
 
     await message.answer(
         "📊 <b>KinoHero Jonli Statistika</b>\n\n"
         f"👤 Jami o‘yinchilar: <b>{users_count}</b> ta\n"
-        f"🗳 Jami ovozlar: <b>{votes_count}</b> ta\n"
+        f"📝 Test topshirganlar: <b>{quizzes_count}</b> ta\n"
+        f"🤝 Taklif orqali kirganlar: <b>{referrals_count}</b> ta\n"
         f"🎬 Ochilgan AI natijalar: <b>{results_count}</b> ta"
     )
 
@@ -33,50 +35,27 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
     payload = (command.args or "").strip()
     base_url = settings.webapp_url.rstrip("/")
 
+    webapp_url = f"{base_url}/"
     if payload.isdigit() and int(payload) != (message.from_user.id if message.from_user else 0):
-        target_id = payload
-        webapp_url = f"{base_url}/?target={target_id}"
-        keyboard = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text="🎬 Do‘stingizga baho berish",
-                        web_app=WebAppInfo(url=webapp_url),
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        text="🎮 O‘zim ham o‘ynayman",
-                        web_app=WebAppInfo(url=f"{base_url}/"),
-                    )
-                ],
-            ]
-        )
-        await message.answer(
-            "🍿 <b>Salom! Do‘stingiz sizdan yordam so‘ramoqda!</b>\n\n"
-            "U qaysi mashhur kino yoki multfilm qahramoniga o‘xshashini bilmoqchi. "
-            "7 ta qiziqarli savolga javob bering — AI natijani chiqarib beradi!\n\n"
-            "👇 Boshlash uchun tugmani bosing:",
-            reply_markup=keyboard,
-        )
-        return
+        webapp_url = f"{base_url}/?ref={payload}"
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [
                 InlineKeyboardButton(
                     text="🎬 O‘yinni boshlash",
-                    web_app=WebAppInfo(url=f"{base_url}/"),
+                    web_app=WebAppInfo(url=webapp_url),
                 )
             ]
         ]
     )
     await message.answer(
-        "🎭 <b>Do‘stlaring seni qaysi kino qahramoniga o‘xshatadi?</b>\n\n"
-        "1️⃣ Avval o‘zing haqingdagi 7 ta qiziqarli savolga javob ber.\n"
-        "2️⃣ Havolangni ol va kamida <b>4 ta do‘stingga</b> yubor.\n"
-        "3️⃣ 4 ta do‘sting ovoz bergach, AI seni qaysi kino qahramoniga o‘xshashligingni aytib beradi!\n\n"
-        "👇 Tayyormisan? Unda ketdik:",
+        "🎭 <b>Qaysi mashhur kino qahramonisan?</b>\n\n"
+        "1️⃣ Ismingni kirit va o‘zing haqingda <b>7 ta qiziqarli savolga</b> javob ber.\n"
+        "2️⃣ Havolangni <b>4 ta do‘stingga</b> yubor (ular ham o‘z testini o‘ynashadi).\n"
+        "3️⃣ 4 ta do‘sting o‘yinga qo‘shilgach, AI seni qaysi kino qahramoni ekaningni va "
+        "<b>Kino Afishangni</b> ochib beradi!\n\n"
+        "👇 Tayyormisan? Unda boshladik:",
         reply_markup=keyboard,
     )
 

@@ -1,17 +1,17 @@
 QUESTIONS: list[dict] = [
     {
         "id": 1,
-        "question": "U kutilmaganda katta muammoga duch kelsa nima qiladi?",
+        "question": "Kutilmaganda katta muammoga duch kelsangiz nima qilasiz?",
         "options": [
-            "Qahramonlardek hammani qutqaradi",
-            "Darrov bahona topib qochadi",
-            "Vahima ko‘tarib hammani asabini buzadi",
-            "‘Bo‘lar ish bo‘ldi’ deb uxlab qoladi",
+            "Qahramonlardek hammani qutqaraman",
+            "Darrov bahona topib qochaman",
+            "Vahima ko‘tarib hammani asabini buzaman",
+            "‘Bo‘lar ish bo‘ldi’ deb uxlab qolaman",
         ],
     },
     {
         "id": 2,
-        "question": "Guruhda yoki davrada uning asosiy roli qanaqa?",
+        "question": "Guruhda yoki davrada asosiy rolingiz qanaqa?",
         "options": [
             "Hamma ishni boshqaradigan lider",
             "Eng ko‘p hazil qiladigan masxaraboz",
@@ -21,7 +21,7 @@ QUESTIONS: list[dict] = [
     },
     {
         "id": 3,
-        "question": "Agar unga super kuch berilsa, qaysi birini tanlardi?",
+        "question": "Agar sizga super kuch berilsa, qaysi birini tanlardingiz?",
         "options": [
             "Ko‘rinmas bo‘lib qolish",
             "Odamlarning fikrini o‘qish",
@@ -31,27 +31,27 @@ QUESTIONS: list[dict] = [
     },
     {
         "id": 4,
-        "question": "Unga 1 million dollar bersang, birinchi bo‘lib nima qiladi?",
+        "question": "Sizga 1 million dollar bersa, birinchi bo‘lib nima qilasiz?",
         "options": [
-            "Eng qimmat mashina va uy oladi",
-            "Hammasini biznesga tikib ko‘paytiradi",
-            "Do‘stlari bilan bir haftada yeb-ichib tugatadi",
-            "Hech kimga aytmay yashirib qo‘yadi",
+            "Eng qimmat mashina va uy olaman",
+            "Hammasini biznesga tikib ko‘paytiraman",
+            "Do‘stlarim bilan bir haftada yeb-ichib tugataman",
+            "Hech kimga aytmay yashirib qo‘yaman",
         ],
     },
     {
         "id": 5,
-        "question": "Uning eng katta zaif tomoni nima?",
+        "question": "Eng katta zaif tomoningiz nima?",
         "options": [
-            "Juda ishonuvchanligi",
-            "Erinchokligi va uyquchiligi",
-            "Tez jahli chiqishi",
-            "Hamma narsaga burnini tiqishi",
+            "Juda ishonuvchanligim",
+            "Erinchokligim va uyquchiligim",
+            "Tez jahlim chiqishi",
+            "Hamma narsaga burnimni tiqishim",
         ],
     },
     {
         "id": 6,
-        "question": "Kino janri bo‘lganida, uning hayoti qaysi janrda bo‘lardi?",
+        "question": "Kino janri bo‘lganida, hayotingiz qaysi janrda bo‘lardi?",
         "options": [
             "Jangari (Boyevik)",
             "Komediya",
@@ -61,7 +61,7 @@ QUESTIONS: list[dict] = [
     },
     {
         "id": 7,
-        "question": "U haqida eng to‘g‘ri ta'rif qaysi?",
+        "question": "Siz haqingizda eng to‘g‘ri ta'rif qaysi?",
         "options": [
             "Tashqaridan jiddiy, ichidan mehribon",
             "Doim sarguzasht qidirib yuradigan telba",

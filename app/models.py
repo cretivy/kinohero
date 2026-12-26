@@ -48,6 +48,15 @@ class SelfQuiz(Base):
     user: Mapped["User"] = relationship(back_populates="self_quiz")
 
 
+class Referral(Base):
+    __tablename__ = "referrals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    inviter_telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
+    invited_telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Vote(Base):
     __tablename__ = "votes"
     __table_args__ = (

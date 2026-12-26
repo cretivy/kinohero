@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KinoHero — Do‘stlaring seni kim deb o‘ylaydi?</title>
+  <title>KinoHero — Qaysi kino qahramonisan?</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -103,7 +103,7 @@
       <p class="text-sm text-stone-500 dark:text-neutral-400 font-semibold">Kino zaliga kirilmoqda...</p>
     </section>
 
-    <!-- SCREEN 2: ONBOARDING / EDIT NAME -->
+    <!-- SCREEN 2: ONBOARDING (ENTER NAME FIRST) -->
     <section id="screen-onboarding" class="hidden space-y-4 animate-fade-slide">
       <div class="overflow-hidden py-1 -mx-4">
         <div class="flex gap-2.5 w-max animate-marquee">
@@ -133,33 +133,33 @@
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-600 dark:text-amber-400">Kino Kasting</span>
               <h1 class="text-xl font-black leading-tight">
-                Sen qaysi kino qahramonisan?
+                Qaysi kino qahramonisan?
               </h1>
             </div>
           </div>
 
           <p class="text-sm text-stone-600 dark:text-neutral-400 mb-5 leading-relaxed">
-            Avval o‘zing haqingda 7 ta savolga javob ber, so‘ng havolangni <b>4 ta do‘stingga</b> yubor — AI sening <b>Kino Afishangni</b> yasab beradi!
+            Ismingizni yozing va o‘zingiz haqingizda <b>7 ta kulgili savolga</b> javob bering. So‘ng havolani <b>4 ta do‘stingizga</b> yuboring va Kino Afishangizni oching!
           </p>
 
           <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
             <div>
               <label for="nameInput" class="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-neutral-400 mb-1.5">
-                Afishadagi ismingiz
+                Ismingiz
               </label>
               <input id="nameInput" type="text" required maxlength="60" placeholder="Masalan: Sardor"
                 class="w-full px-4 py-3.5 rounded-2xl bg-stone-100 dark:bg-neutral-800 border border-stone-200 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-semibold transition" />
             </div>
             <button type="submit" id="registerBtn"
               class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-base shadow-lg shadow-rose-500/25 hover:opacity-95 active:scale-[0.98] transition">
-              Boshlash 🎟️
+              Savollarni boshlash 🎟️
             </button>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 3: OWNER DASHBOARD -->
+    <!-- SCREEN 3: OWNER DASHBOARD (INVITE 4 FRIENDS TO UNLOCK RESULT) -->
     <section id="screen-dashboard" class="hidden space-y-4 animate-fade-slide">
       <div class="overflow-hidden py-1 -mx-4">
         <div class="flex gap-2.5 w-max animate-marquee">
@@ -189,7 +189,7 @@
                 🎬
               </div>
               <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Bosh rolda</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Javoblaringiz tayyor ✓</p>
                 <h2 id="dashUserName" class="text-lg font-black leading-tight">Salom!</h2>
               </div>
             </div>
@@ -199,7 +199,7 @@
           </div>
 
           <p class="text-sm text-stone-600 dark:text-neutral-400 mb-3">
-            Endi havolani do‘stlaringga yoki guruhga tashla — kamida <b>4 ta do‘sting</b> ovoz bersin:
+            AI tahlilingizni ochish uchun havolani do‘stlaringizga yuboring — kamida <b>4 ta do‘stingiz</b> kirib o‘z testini o‘ynashi kerak:
           </p>
 
           <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-stone-100 dark:bg-neutral-800/90 border border-stone-200 dark:border-neutral-700 mb-3">
@@ -218,20 +218,19 @@
         </div>
       </div>
 
-      <!-- 4 Cinema Seats Progress -->
+      <!-- 4 Friends Progress -->
       <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-sm font-black">Ovoz bergan do‘stlar</span>
+          <span class="text-sm font-black">Qo‘shilgan do‘stlar</span>
           <span id="votesBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
             0 / 4 ta
           </span>
         </div>
 
-        <!-- 4 Visual Slots -->
         <div id="voteSlots" class="grid grid-cols-4 gap-2 mb-4"></div>
 
         <p id="votesHint" class="text-xs text-stone-500 dark:text-neutral-400 mb-4 text-center">
-          Afishani ochish uchun yana 4 ta do‘sting ovoz berishi kerak.
+          Natijani ochish uchun yana 4 ta do‘stingiz havolangiz orqali o‘ynashi kerak.
         </p>
 
         <button id="analyzeBtn" onclick="handleAnalyze()" disabled
@@ -242,19 +241,16 @@
       </div>
     </section>
 
-    <!-- SCREEN 4: QUIZ (BOTH SELF-QUIZ AND FRIEND QUIZ) -->
+    <!-- SCREEN 4: 7 SELF QUESTIONS -->
     <section id="screen-quiz" class="hidden animate-fade-slide">
       <div id="storiesProgress" class="grid grid-cols-7 gap-1.5 mb-3"></div>
 
       <div class="flex items-center justify-between text-xs font-extrabold mb-4">
-        <span id="quizTargetLabel" class="text-amber-600 dark:text-amber-400 truncate max-w-[75%]">Test</span>
+        <span class="text-amber-600 dark:text-amber-400">O‘zingiz haqingizda test</span>
         <span id="quizStepLabel" class="text-stone-500 dark:text-neutral-400">1 / 7</span>
       </div>
 
       <div id="quizCard" class="rounded-3xl p-6 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-2xl">
-        <p id="quizSubHint" class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">
-          Savolga javob bering
-        </p>
         <h2 id="questionText" class="text-lg font-black leading-snug mb-5"></h2>
         <div id="optionsContainer" class="space-y-3"></div>
 
@@ -263,27 +259,12 @@
             class="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 dark:text-neutral-400 hover:bg-stone-100 dark:hover:bg-neutral-800 transition">
             ← Orqaga
           </button>
-          <span id="quizPrivacyTag" class="text-[11px] text-stone-400">Anonim ovoz 🔒</span>
+          <span class="text-[11px] text-stone-400">Variantni tanlang 🎬</span>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 5: QUIZ SUBMITTED / THANK YOU -->
-    <section id="screen-thankyou" class="hidden animate-fade-slide">
-      <div class="rounded-3xl p-6 text-center bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-2xl">
-        <div class="text-6xl mb-4 animate-float-slow">🍿</div>
-        <h2 id="thankYouTitle" class="text-2xl font-black mb-2">Ovozingiz qabul qilindi!</h2>
-        <p id="thankYouDesc" class="text-sm text-stone-600 dark:text-neutral-400 mb-6">
-          Endi o‘zingiz ham do‘stlaringizdan sizni qaysi kino qahramoniga o‘xshatishini bilib oling!
-        </p>
-        <button onclick="switchToOwnGame()"
-          class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-black text-base shadow-lg shadow-rose-500/25 active:scale-[0.98] transition">
-          🎬 O‘zim ham o‘ynayman!
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 6: CINEMA POSTER RESULT + STORY CARD -->
+    <!-- SCREEN 5: CINEMA POSTER RESULT + STORY CARD -->
     <section id="screen-result" class="hidden space-y-4 animate-fade-slide">
       <div class="rounded-3xl overflow-hidden bg-gradient-to-b from-neutral-900 via-stone-900 to-black text-white border border-amber-500/35 shadow-2xl">
         <div class="h-2.5 w-full film-strip bg-black"></div>
@@ -316,7 +297,7 @@
           </p>
 
           <div id="resFactsWrap" class="hidden space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-widest text-stone-400">Do‘stlaring nima dedi:</p>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-stone-400">Sizning asosiy belgilaringiz:</p>
             <div id="resFactsList" class="space-y-1.5"></div>
           </div>
         </div>
@@ -357,9 +338,7 @@
       minVotes: 4,
       questions: [],
       profile: null,
-      quizMode: 'friend', // 'self' or 'friend'
-      targetId: null,
-      targetName: '',
+      inviterId: null,
       currentStep: 0,
       answers: new Array(7).fill(null),
       aiResult: null,
@@ -397,7 +376,7 @@
     }
 
     function showScreen(id) {
-      const screens = ['loading', 'onboarding', 'dashboard', 'quiz', 'thankyou', 'result'];
+      const screens = ['loading', 'onboarding', 'dashboard', 'quiz', 'result'];
       screens.forEach(s => {
         document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== id);
       });
@@ -460,37 +439,28 @@
         state.questions = boot.questions;
 
         const urlParams = new URLSearchParams(window.location.search);
-        const targetParam = urlParams.get('target') || tg?.initDataUnsafe?.start_param;
-
-        if (targetParam && /^\d+$/.test(targetParam)) {
-          await initFriendQuiz(Number(targetParam));
-        } else {
-          await loadMyProfile(true);
+        const refParam = urlParams.get('ref') || urlParams.get('target') || tg?.initDataUnsafe?.start_param;
+        if (refParam && /^\d+$/.test(refParam)) {
+          state.inviterId = Number(refParam);
         }
+
+        await loadMyProfile();
       } catch (err) {
         showScreen('onboarding');
         showToast(err.message);
       }
     }
 
-    async function loadMyProfile(autoCreate = false) {
-      let profile = await apiFetch('/api/me');
+    async function loadMyProfile() {
+      const profile = await apiFetch('/api/me');
       if (!profile) {
-        const tgName = tg?.initDataUnsafe?.user?.first_name?.trim();
-        if (autoCreate && tgName) {
-          profile = await apiFetch('/api/me', {
-            method: 'POST',
-            body: JSON.stringify({ name: tgName }),
-          });
-        } else {
-          document.getElementById('nameInput').value = tgName || '';
-          showScreen('onboarding');
-          return;
-        }
+        const tgName = tg?.initDataUnsafe?.user?.first_name || '';
+        document.getElementById('nameInput').value = tgName;
+        showScreen('onboarding');
+        return;
       }
       state.profile = profile;
 
-      // Agar foydalanuvchi hali o'zi 7 ta savolga javob bermagan bo'lsa -> avval o'ziga savollar!
       if (!profile.self_completed) {
         startSelfQuiz();
         return;
@@ -501,12 +471,8 @@
     }
 
     function startSelfQuiz() {
-      state.quizMode = 'self';
       state.currentStep = 0;
       state.answers = new Array(state.questions.length).fill(null);
-      document.getElementById('quizTargetLabel').textContent = '1-qadam: O‘zingiz haqingizda';
-      document.getElementById('quizSubHint').textContent = 'Avval o‘zingiz haqingizda javob bering';
-      document.getElementById('quizPrivacyTag').textContent = 'O‘zingiz uchun 🎬';
       renderQuestion();
       showScreen('quiz');
     }
@@ -536,7 +502,7 @@
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Boshlash 🎟️';
+        btn.textContent = 'Savollarni boshlash 🎟️';
       }
     }
 
@@ -592,13 +558,13 @@
         analyzeBtn.className = 'w-full py-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-stone-200 dark:bg-neutral-800 text-stone-500 dark:text-neutral-400';
         analyzeIcon.textContent = '🔒';
         analyzeText.textContent = 'Kino Afishamni ko‘rish';
-        hint.textContent = `Afishani ochish uchun yana ${left} ta do‘sting ovoz berishi kerak.`;
+        hint.textContent = `Natijani ochish uchun yana ${left} ta do‘stingiz havolangiz orqali o‘ynashi kerak.`;
       }
     }
 
     function showDashboard() {
       haptic('light');
-      loadMyProfile(false);
+      loadMyProfile();
     }
 
     function copyShareLink() {
@@ -611,7 +577,7 @@
     function shareOnTelegram() {
       haptic('medium');
       const link = state.profile.share_link;
-      const text = encodeURIComponent(`🎬 Do‘stlar! Meni qaysi kino qahramoniga o‘xshatasiz? 👀 15 soniyada 7 ta kulgili savolga javob bering (anonim!) 👇`);
+      const text = encodeURIComponent(`🎬 Sen qaysi kino qahramonisan? 7 ta kulgili savolga javob berib o‘zingni tekshir! 👇`);
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`;
       if (tg?.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
@@ -620,38 +586,7 @@
       }
     }
 
-    // --- FRIEND QUIZ ---
-    async function initFriendQuiz(targetId) {
-      try {
-        const info = await apiFetch(`/api/target/${targetId}`);
-        if (info.is_self) {
-          showToast('O‘zingizga ovoz bera olmaysiz 🙂');
-          await loadMyProfile(true);
-          return;
-        }
-        if (info.already_voted) {
-          document.getElementById('thankYouTitle').textContent = 'Siz allaqachon ovoz bergansiz!';
-          document.getElementById('thankYouDesc').textContent = `${info.name} uchun javoblaringiz saqlangan. Endi o‘zingiz ham sinab ko‘ring!`;
-          showScreen('thankyou');
-          return;
-        }
-        state.quizMode = 'friend';
-        state.targetId = info.telegram_id;
-        state.targetName = info.name;
-        state.currentStep = 0;
-        state.answers = new Array(state.questions.length).fill(null);
-
-        document.getElementById('quizTargetLabel').textContent = `${info.name} haqida test`;
-        document.getElementById('quizSubHint').textContent = `${info.name} haqida fikringiz`;
-        document.getElementById('quizPrivacyTag').textContent = 'Anonim ovoz 🔒';
-        renderQuestion();
-        showScreen('quiz');
-      } catch (err) {
-        showToast(err.message);
-        await loadMyProfile(true);
-      }
-    }
-
+    // --- 7 QUESTIONS ---
     function renderStoriesProgress(step, total) {
       const wrap = document.getElementById('storiesProgress');
       wrap.innerHTML = '';
@@ -710,7 +645,7 @@
           renderQuestion();
         }, 180);
       } else {
-        await submitQuiz();
+        await submitSelfQuiz();
       }
     }
 
@@ -722,52 +657,25 @@
       }
     }
 
-    async function submitQuiz() {
+    async function submitSelfQuiz() {
       showScreen('loading');
-      if (state.quizMode === 'self') {
-        try {
-          state.profile = await apiFetch('/api/self-quiz', {
-            method: 'POST',
-            body: JSON.stringify({ answers: state.answers }),
-          });
-          haptic('success');
-          launchConfetti();
-          renderDashboard();
-          showScreen('dashboard');
-          showToast('Zo‘r! Endi havolangizni 4 ta do‘stingizga yuboring 🚀');
-        } catch (err) {
-          showToast(err.message);
-          showScreen('quiz');
-        }
-        return;
-      }
-
       try {
-        await apiFetch('/api/vote', {
+        state.profile = await apiFetch('/api/self-quiz', {
           method: 'POST',
           body: JSON.stringify({
-            target_telegram_id: state.targetId,
             answers: state.answers,
+            inviter_telegram_id: state.inviterId,
           }),
         });
         haptic('success');
         launchConfetti();
-        document.getElementById('thankYouTitle').textContent = 'Ovozingiz qabul qilindi!';
-        document.getElementById('thankYouDesc').textContent =
-          `Endi o‘zingiz ham do‘stlaringizdan sizni qaysi kino qahramoniga o‘xshatishini bilib oling!`;
-        showScreen('thankyou');
+        renderDashboard();
+        showScreen('dashboard');
+        showToast('Javoblaringiz saqlandi! Endi 4 ta do‘stingizga yuboring 🚀');
       } catch (err) {
         showToast(err.message);
         showScreen('quiz');
       }
-    }
-
-    function switchToOwnGame() {
-      haptic('medium');
-      const url = new URL(window.location.href);
-      url.searchParams.delete('target');
-      window.history.replaceState({}, '', url.toString());
-      loadMyProfile(true);
     }
 
     // --- RESULT & CINEMA POSTER CANVAS ---
@@ -902,7 +810,7 @@
 
       ctx.fillStyle = '#a8a29e';
       ctx.font = '700 28px Inter, system-ui, sans-serif';
-      ctx.fillText('DO‘STLARIM TALQINIGA KO‘RA BOSH ROLDA', W / 2, 225);
+      ctx.fillText('BOSH ROLDA', W / 2, 225);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 66px Inter, system-ui, sans-serif';
@@ -961,7 +869,7 @@
       if (res.fun_facts && res.fun_facts.length > 0) {
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 30px Inter, system-ui, sans-serif';
-        ctx.fillText('DO‘STLAR FIKRI:', W / 2, 1435);
+        ctx.fillText('ASOSIY BELGILAR:', W / 2, 1435);
 
         ctx.fillStyle = '#e7e5e4';
         ctx.font = '600 31px Inter, system-ui, sans-serif';

@@ -7,6 +7,7 @@ class RegisterUserRequest(BaseModel):
 
 class SelfQuizRequest(BaseModel):
     answers: list[int] = Field(..., min_length=7, max_length=7)
+    inviter_telegram_id: int | None = None
 
 
 class AIResultResponse(BaseModel):
@@ -28,21 +29,3 @@ class UserProfileResponse(BaseModel):
     can_analyze: bool
     self_completed: bool = False
     ai_result: AIResultResponse | None = None
-
-
-class TargetUserResponse(BaseModel):
-    telegram_id: int
-    name: str
-    already_voted: bool
-    is_self: bool
-
-
-class VoteRequest(BaseModel):
-    target_telegram_id: int
-    answers: list[int] = Field(..., min_length=7, max_length=7)
-
-
-class VoteResponse(BaseModel):
-    success: bool
-    message: str
-    votes_count: int
