@@ -77,10 +77,15 @@
         <span class="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">Kino Duellari</span>
       </div>
     </div>
-    <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Mavzuni almashtirish"
+    <div class="flex items-center gap-2">
+      <span id="totalPlayersBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+        🔥 0 o‘yinchi
+      </span>
+      <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Mavzuni almashtirish"
       class="w-9 h-9 rounded-full flex items-center justify-center bg-stone-200/80 dark:bg-neutral-800/90 hover:scale-105 active:scale-95 transition">
       <span id="themeIcon">☀️</span>
     </button>
+    </div>
   </header>
 
   <main class="max-w-md mx-auto px-4 py-4 pb-12">
@@ -377,6 +382,11 @@
         state.botUsername = boot.bot_username;
         state.minFriendsForDuels = boot.min_friends_to_unlock_duels;
         state.questions = boot.questions;
+        if (typeof boot.total_players === 'number') {
+          const badge = document.getElementById('totalPlayersBadge');
+          badge.textContent = `🔥 ${boot.total_players} o‘yinchi`;
+          badge.classList.remove('hidden');
+        }
 
         const urlParams = new URLSearchParams(window.location.search);
         const refParam = urlParams.get('ref') || urlParams.get('target') || tg?.initDataUnsafe?.start_param;

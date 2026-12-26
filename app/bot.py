@@ -8,21 +8,26 @@ from sqlalchemy import func, select
 
 from app.config import settings
 from app.database import async_session_maker
-from app.models import DuelMatch, PlayerProfile, RevealPurchase
+from app.models import DuelMatch, PendingReferral, PlayerProfile, RevealPurchase
 
 router = Router()
 
 
 @router.message(Command("stats"))
 async def cmd_stats(message: Message) -> None:
+    if not message.from_user or message.from_user.id not in settings.vip_free_telegram_ids:
+        return
+
     async with async_session_maker() as db:
         players_count = int((await db.execute(select(func.count(PlayerProfile.id)))).scalar_one() or 0)
+        pending_count = int((await db.execute(select(func.count(PendingReferral.id)))).scalar_one() or 0)
         duels_count = int((await db.execute(select(func.count(DuelMatch.id)))).scalar_one() or 0)
         reveals_count = int((await db.execute(select(func.count(RevealPurchase.id)))).scalar_one() or 0)
 
     await message.answer(
-        "📊 <b>KinoHero Duel Statistika</b>\n\n"
-        f"👤 Jami o‘yinchilar: <b>{players_count}</b> ta\n"
+        "📊 <b>KinoHero Admin Statistika</b>\n\n"
+        f"👤 Test tugatgan o‘yinchilar: <b>{players_count}</b> ta\n"
+        f"🔗 Linkdan kirganlar (Pending): <b>{pending_count}</b> ta\n"
         f"⚔️ Yaratilgan duellar: <b>{duels_count}</b> ta\n"
         f"⭐ 5 Stars to‘lovlar: <b>{reveals_count}</b> ta"
     )
@@ -75,8 +80,21 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
     base_url = settings.webapp_url.rstrip("/")
 
     webapp_url = f"{base_url}/"
-    if payload.isdigit() and int(payload) != (message.from_user.id if message.from_user else 0):
-        webapp_url = f"{base_url}/?ref={payload}"
+    user_id = message.from_user.id if message.from_user else 0
+
+    if payload.isdigit() and int(payload) != user_id and user_id:
+        inviter_id = int(payload)
+        webapp_url = f"{base_url}/?ref={inviter_id}"
+        # Link bosilgan zahoti bazada saqlab qo'yamiz (Mini App'ni keyinroq ochsa ham referal yo'qolmasin!)
+        async with async_session_maker() as db:
+            already_pending = (
+                await db.execute(
+                    select(PendingReferral.id).where(PendingReferral.invited_telegram_id == user_id)
+                )
+            ).scalar_one_or_none()
+            if not already_pending:
+                db.add(PendingReferral(invited_telegram_id=user_id, inviter_telegram_id=inviter_id))
+                await db.commit()
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[

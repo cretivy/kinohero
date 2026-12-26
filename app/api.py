@@ -8,7 +8,7 @@ from app.ai_service import generate_duel_match
 from app.config import settings
 from app.database import get_db
 from app.duels_catalog import find_duel_key
-from app.models import DuelMatch, PlayerProfile, RevealPurchase
+from app.models import DuelMatch, PendingReferral, PlayerProfile, RevealPurchase
 from app.questions import QUESTIONS
 from app.schemas import (
     DuelItemResponse,
@@ -47,8 +47,8 @@ async def _has_unused_reveal_credit(db: AsyncSession, telegram_id: int) -> Revea
 
 async def _build_dashboard(db: AsyncSession, player: PlayerProfile) -> PlayerDashboardResponse:
     invites_count = await _get_invites_count(db, player.telegram_id)
-    duels_unlocked = invites_count >= settings.min_friends_to_unlock_duels
     is_vip_free = player.telegram_id in settings.vip_free_telegram_ids
+    duels_unlocked = invites_count >= settings.min_friends_to_unlock_duels or is_vip_free
 
     duels_list: list[DuelItemResponse] = []
     if duels_unlocked:
@@ -122,15 +122,16 @@ async def _build_dashboard(db: AsyncSession, player: PlayerProfile) -> PlayerDas
 
 
 @router.get("/bootstrap")
-async def bootstrap():
-    # Har safar 25 ta savoldan tasodifiy 7 tasini tanlab beramiz!
+async def bootstrap(db: AsyncSession = Depends(get_db)):
     selected_questions = random.sample(QUESTIONS, k=min(7, len(QUESTIONS)))
+    total_players = int((await db.execute(select(func.count(PlayerProfile.id)))).scalar_one() or 0)
     return {
         "bot_username": settings.bot_username,
         "min_friends_to_unlock_duels": settings.min_friends_to_unlock_duels,
         "min_friends_for_inviter_duel": settings.min_friends_for_inviter_duel,
         "reveal_stars_price": settings.reveal_stars_price,
         "reveal_invites_required": settings.reveal_invites_required,
+        "total_players": total_players,
         "questions": selected_questions,
     }
 
@@ -171,6 +172,15 @@ async def submit_quiz(
     ).scalar_one_or_none()
 
     inviter_id = payload.inviter_telegram_id
+    if not inviter_id:
+        pending = (
+            await db.execute(
+                select(PendingReferral).where(PendingReferral.invited_telegram_id == tg_user.id)
+            )
+        ).scalar_one_or_none()
+        if pending:
+            inviter_id = pending.inviter_telegram_id
+
     if inviter_id == tg_user.id:
         inviter_id = None
 

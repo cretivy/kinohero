@@ -16,9 +16,18 @@ class PlayerProfile(Base):
     telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     username: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    gender: Mapped[str] = mapped_column(String(16), nullable=False)  # "boy" | "girl"
-    answers: Mapped[list[int]] = mapped_column(JSON, nullable=False)
+    gender: Mapped[str] = mapped_column(String(16), nullable=False)
+    answers: Mapped[list[int] | dict] = mapped_column(JSON, nullable=False)
     inviter_telegram_id: Mapped[int | None] = mapped_column(BigInteger, index=True, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class PendingReferral(Base):
+    __tablename__ = "pending_referrals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    invited_telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True, nullable=False)
+    inviter_telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -33,7 +42,7 @@ class DuelMatch(Base):
     friend_telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     inviter_name: Mapped[str] = mapped_column(String(120), nullable=False)
     friend_name: Mapped[str] = mapped_column(String(120), nullable=False)
-    duel_type: Mapped[str] = mapped_column(String(16), nullable=False)  # "boy_boy" | "boy_girl" | "girl_girl"
+    duel_type: Mapped[str] = mapped_column(String(16), nullable=False)
     role_1: Mapped[str] = mapped_column(String(150), nullable=False)
     role_2: Mapped[str] = mapped_column(String(150), nullable=False)
     movie_title: Mapped[str] = mapped_column(String(200), nullable=False)
