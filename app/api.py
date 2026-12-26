@@ -1,20 +1,16 @@
 from collections import Counter
-from aiogram.types import LabeledPrice
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.ai_service import analyze_character_with_ai, generate_hero_scene_image
+from app.ai_service import analyze_character_with_ai
 from app.config import settings
 from app.database import get_db
-from app.models import AIResult, PhotoPurchase, User, Vote
+from app.models import AIResult, User, Vote
 from app.questions import QUESTIONS
 from app.schemas import (
     AIResultResponse,
-    PhotoGenerateRequest,
-    PhotoGenerateResponse,
-    PhotoInvoiceResponse,
     RegisterUserRequest,
     TargetUserResponse,
     UserProfileResponse,
@@ -60,16 +56,6 @@ async def _get_votes_count(db: AsyncSession, user_id: int) -> int:
     return int(result.scalar_one() or 0)
 
 
-async def _has_unused_photo_credit(db: AsyncSession, telegram_id: int) -> PhotoPurchase | None:
-    stmt = (
-        select(PhotoPurchase)
-        .where(PhotoPurchase.telegram_id == telegram_id, PhotoPurchase.used.is_(False))
-        .order_by(PhotoPurchase.created_at.asc())
-        .limit(1)
-    )
-    return (await db.execute(stmt)).scalar_one_or_none()
-
-
 def _to_ai_response(ai: AIResult | None, votes: list[Vote] | None = None) -> AIResultResponse | None:
     if not ai:
         return None
@@ -89,8 +75,6 @@ async def bootstrap():
     return {
         "bot_username": settings.bot_username,
         "min_votes_required": settings.min_votes_required,
-        "photo_free_votes_required": settings.photo_free_votes_required,
-        "photo_stars_price": settings.photo_stars_price,
         "questions": QUESTIONS,
     }
 
@@ -110,14 +94,6 @@ async def get_my_profile(
         return None
 
     votes_count = len(user.votes_received)
-    credit = await _has_unused_photo_credit(db, tg_user.id)
-    photo_unlocked = (
-        votes_count >= settings.photo_free_votes_required
-        or credit is not None
-        or tg_user.id in settings.vip_free_telegram_ids
-        or settings.dev_mode
-    )
-
     return UserProfileResponse(
         telegram_id=user.telegram_id,
         name=user.name,
@@ -125,9 +101,6 @@ async def get_my_profile(
         votes_count=votes_count,
         min_votes_required=settings.min_votes_required,
         can_analyze=votes_count >= settings.min_votes_required,
-        photo_free_votes_required=settings.photo_free_votes_required,
-        photo_stars_price=settings.photo_stars_price,
-        photo_unlocked=photo_unlocked,
         ai_result=_to_ai_response(user.ai_result, user.votes_received),
     )
 
@@ -164,14 +137,6 @@ async def register_or_update_me(
     await db.refresh(user)
 
     votes_count = await _get_votes_count(db, user.id)
-    credit = await _has_unused_photo_credit(db, tg_user.id)
-    photo_unlocked = (
-        votes_count >= settings.photo_free_votes_required
-        or credit is not None
-        or tg_user.id in settings.vip_free_telegram_ids
-        or settings.dev_mode
-    )
-
     return UserProfileResponse(
         telegram_id=user.telegram_id,
         name=user.name,
@@ -179,9 +144,6 @@ async def register_or_update_me(
         votes_count=votes_count,
         min_votes_required=settings.min_votes_required,
         can_analyze=votes_count >= settings.min_votes_required,
-        photo_free_votes_required=settings.photo_free_votes_required,
-        photo_stars_price=settings.photo_stars_price,
-        photo_unlocked=photo_unlocked,
         ai_result=_to_ai_response(user.ai_result, user.votes_received if user.id else []),
     )
 
@@ -274,12 +236,6 @@ async def submit_vote(
                     f"Kamida {settings.min_votes_required} ta do‘stingiz ovoz berdi! "
                     "Endi Mini App'ga kirib Kino Afisha natijangizni ko‘rishingiz mumkin 🎬"
                 )
-            elif votes_count == settings.photo_free_votes_required:
-                text = (
-                    f"🔥 <b>SUPER YANGILIK, {target.name}!</b>\n\n"
-                    f"{settings.photo_free_votes_required} ta do‘stingiz ovoz berdi! "
-                    "Endi qahramon bilan <b>bepul AI rasm</b> yasash ochildi 📸"
-                )
             else:
                 text = (
                     f"🔥 <b>Yangi ovoz!</b> Do‘stlaringizdan biri siz haqingizdagi "
@@ -342,7 +298,7 @@ async def analyze_my_character(
             user_id=user.id,
             character_name=ai_data["character_name"],
             movie_title=ai_data["movie_title"],
-            similarity_percent=ai_data["similarity_percent"],
+            similarity_percent=ai_data["similarity_percent"] ,
             emoji=ai_data["emoji"],
             summary=ai_data["summary"],
             votes_snapshot=votes_count,
@@ -352,64 +308,3 @@ async def analyze_my_character(
     await db.commit()
     await db.refresh(ai_record)
     return _to_ai_response(ai_record, user.votes_received)
-
-
-@router.post("/photo/invoice", response_model=PhotoInvoiceResponse)
-async def create_photo_invoice(
-    request: Request,
-    tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
-):
-    bot = getattr(request.app.state, "bot", None)
-    if bot is None:
-        raise HTTPException(status_code=503, detail="Bot ulanmagan.")
-
-    invoice_url = await bot.create_invoice_link(
-        title="Qahramon bilan AI Kino Kadr",
-        description="O‘zingizning rasmingizni mashhur kino qahramoni bilan bitta kadrda birlashtiring!",
-        payload=f"photo:{tg_user.id}",
-        currency="XTR",
-        provider_token="",
-        prices=[LabeledPrice(label="AI Kino Rasm", amount=settings.photo_stars_price)],
-    )
-    return PhotoInvoiceResponse(invoice_url=invoice_url)
-
-
-@router.post("/photo/generate", response_model=PhotoGenerateResponse)
-async def generate_photo_with_hero(
-    payload: PhotoGenerateRequest,
-    tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
-    db: AsyncSession = Depends(get_db),
-):
-    user = (
-        await db.execute(select(User).where(User.telegram_id == tg_user.id))
-    ).scalar_one_or_none()
-    if not user:
-        raise HTTPException(status_code=404, detail="Foydalanuvchi topilmadi.")
-
-    votes_count = await _get_votes_count(db, user.id)
-    credit = await _has_unused_photo_credit(db, tg_user.id)
-
-    is_free_by_votes = (
-        votes_count >= settings.photo_free_votes_required
-        or tg_user.id in settings.vip_free_telegram_ids
-    )
-    if not is_free_by_votes and credit is None and not settings.dev_mode:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=f"{settings.photo_stars_price} Stars to‘lang yoki {settings.photo_free_votes_required} ta do‘stingiz ovoz bersin.",
-        )
-
-    try:
-        image_data_url = await generate_hero_scene_image(payload.selfie_base64, payload.scene_key)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Rasm yaratishda xatolik: {exc}",
-        ) from exc
-
-    # Faqat muvaffaqiyatli yaratilgandan keyin Stars kreditini ishlatilgan deb belgilaymiz
-    if not is_free_by_votes and credit is not None:
-        credit.used = True
-        await db.commit()
-
-    return PhotoGenerateResponse(image_data_url=image_data_url)

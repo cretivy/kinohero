@@ -9,9 +9,6 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./kino_bot.db"
     dev_mode: bool = False
     min_votes_required: int = 3
-    photo_free_votes_required: int = 10
-    photo_stars_price: int = 10
-    vip_free_telegram_ids: list[int] = [5021541734]
 
     model_config = SettingsConfigDict(
         env_file=".env",
