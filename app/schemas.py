@@ -22,6 +22,8 @@ class UserProfileResponse(BaseModel):
     votes_count: int
     min_votes_required: int
     can_analyze: bool
+    duel_stars_price: int = 10
+    duel_unlocked: bool = False
     ai_result: AIResultResponse | None = None
 
 
@@ -41,3 +43,23 @@ class VoteResponse(BaseModel):
     success: bool
     message: str
     votes_count: int
+
+
+class DuelInvoiceResponse(BaseModel):
+    invoice_url: str
+
+
+class DuelGenerateRequest(BaseModel):
+    partner_name: str = Field(..., min_length=1, max_length=60)
+    duel_type: str = Field(..., pattern="^(boy_boy|boy_girl|girl_girl)$")
+
+
+class DuelResponse(BaseModel):
+    person1_name: str
+    person2_name: str
+    role_1: str
+    role_2: str
+    movie_title: str
+    match_percent: int
+    emoji: str
+    verdict: str

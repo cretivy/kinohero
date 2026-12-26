@@ -1,16 +1,20 @@
 from collections import Counter
+from aiogram.types import LabeledPrice
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.ai_service import analyze_character_with_ai
+from app.ai_service import analyze_character_with_ai, analyze_duel_with_ai
 from app.config import settings
 from app.database import get_db
-from app.models import AIResult, User, Vote
+from app.models import AIResult, DuelPurchase, User, Vote
 from app.questions import QUESTIONS
 from app.schemas import (
     AIResultResponse,
+    DuelGenerateRequest,
+    DuelInvoiceResponse,
+    DuelResponse,
     RegisterUserRequest,
     TargetUserResponse,
     UserProfileResponse,
@@ -56,6 +60,16 @@ async def _get_votes_count(db: AsyncSession, user_id: int) -> int:
     return int(result.scalar_one() or 0)
 
 
+async def _has_unused_duel_credit(db: AsyncSession, telegram_id: int) -> DuelPurchase | None:
+    stmt = (
+        select(DuelPurchase)
+        .where(DuelPurchase.telegram_id == telegram_id, DuelPurchase.used.is_(False))
+        .order_by(DuelPurchase.created_at.asc())
+        .limit(1)
+    )
+    return (await db.execute(stmt)).scalar_one_or_none()
+
+
 def _to_ai_response(ai: AIResult | None, votes: list[Vote] | None = None) -> AIResultResponse | None:
     if not ai:
         return None
@@ -75,6 +89,7 @@ async def bootstrap():
     return {
         "bot_username": settings.bot_username,
         "min_votes_required": settings.min_votes_required,
+        "duel_stars_price": settings.duel_stars_price,
         "questions": QUESTIONS,
     }
 
@@ -94,6 +109,13 @@ async def get_my_profile(
         return None
 
     votes_count = len(user.votes_received)
+    credit = await _has_unused_duel_credit(db, tg_user.id)
+    duel_unlocked = (
+        credit is not None
+        or tg_user.id in settings.vip_free_telegram_ids
+        or settings.dev_mode
+    )
+
     return UserProfileResponse(
         telegram_id=user.telegram_id,
         name=user.name,
@@ -101,6 +123,8 @@ async def get_my_profile(
         votes_count=votes_count,
         min_votes_required=settings.min_votes_required,
         can_analyze=votes_count >= settings.min_votes_required,
+        duel_stars_price=settings.duel_stars_price,
+        duel_unlocked=duel_unlocked,
         ai_result=_to_ai_response(user.ai_result, user.votes_received),
     )
 
@@ -137,6 +161,13 @@ async def register_or_update_me(
     await db.refresh(user)
 
     votes_count = await _get_votes_count(db, user.id)
+    credit = await _has_unused_duel_credit(db, tg_user.id)
+    duel_unlocked = (
+        credit is not None
+        or tg_user.id in settings.vip_free_telegram_ids
+        or settings.dev_mode
+    )
+
     return UserProfileResponse(
         telegram_id=user.telegram_id,
         name=user.name,
@@ -144,6 +175,8 @@ async def register_or_update_me(
         votes_count=votes_count,
         min_votes_required=settings.min_votes_required,
         can_analyze=votes_count >= settings.min_votes_required,
+        duel_stars_price=settings.duel_stars_price,
+        duel_unlocked=duel_unlocked,
         ai_result=_to_ai_response(user.ai_result, user.votes_received if user.id else []),
     )
 
@@ -298,7 +331,7 @@ async def analyze_my_character(
             user_id=user.id,
             character_name=ai_data["character_name"],
             movie_title=ai_data["movie_title"],
-            similarity_percent=ai_data["similarity_percent"] ,
+            similarity_percent=ai_data["similarity_percent"],
             emoji=ai_data["emoji"],
             summary=ai_data["summary"],
             votes_snapshot=votes_count,
@@ -308,3 +341,61 @@ async def analyze_my_character(
     await db.commit()
     await db.refresh(ai_record)
     return _to_ai_response(ai_record, user.votes_received)
+
+
+@router.post("/duel/invoice", response_model=DuelInvoiceResponse)
+async def create_duel_invoice(
+    request: Request,
+    tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
+):
+    bot = getattr(request.app.state, "bot", None)
+    if bot is None:
+        raise HTTPException(status_code=503, detail="Bot ulanmagan.")
+
+    invoice_url = await bot.create_invoice_link(
+        title="⚔️ Kino Duel / Juftlik",
+        description="Do‘stingiz yoki juftingiz bilan mashhur kinodagi qaysi duel/juftlik ekaningizni bilib oling!",
+        payload=f"duel:{tg_user.id}",
+        currency="XTR",
+        provider_token="",
+        prices=[LabeledPrice(label="Kino Duel", amount=settings.duel_stars_price)],
+    )
+    return DuelInvoiceResponse(invoice_url=invoice_url)
+
+
+@router.post("/duel/generate", response_model=DuelResponse)
+async def generate_duel(
+    payload: DuelGenerateRequest,
+    tg_user: TelegramWebAppUser = Depends(get_current_tg_user),
+    db: AsyncSession = Depends(get_db),
+):
+    user = (
+        await db.execute(select(User).where(User.telegram_id == tg_user.id))
+    ).scalar_one_or_none()
+    person1_name = user.name if user else tg_user.first_name
+    partner_name = payload.partner_name.strip()
+    if not partner_name:
+        raise HTTPException(status_code=400, detail="Ikkinchi inson ismini kiriting.")
+
+    is_vip = tg_user.id in settings.vip_free_telegram_ids or settings.dev_mode
+    credit = None if is_vip else await _has_unused_duel_credit(db, tg_user.id)
+
+    if not is_vip and credit is None:
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail=f"Kino Duel ochish uchun {settings.duel_stars_price} Stars to‘lang.",
+        )
+
+    try:
+        duel_data = await analyze_duel_with_ai(person1_name, partner_name, payload.duel_type)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Duel tahlilida xatolik: {exc}",
+        ) from exc
+
+    if credit is not None:
+        credit.used = True
+        await db.commit()
+
+    return DuelResponse(**duel_data)

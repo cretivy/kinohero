@@ -243,6 +243,47 @@
           <span id="analyzeBtnText">Kino Afishamni ko‘rish</span>
         </button>
       </div>
+
+      <!-- KINO DUEL / JUFTLIK CARD (10 STARS) -->
+      <div class="rounded-3xl p-5 bg-gradient-to-br from-rose-500/10 via-amber-500/10 to-neutral-900/5 dark:to-neutral-900 border border-rose-500/35 shadow-xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-rose-500">⚔️ KINO DUEL / JUFTLIK</span>
+            <h3 class="text-base font-black">Mashhur kinoda kim bo‘lasiz?</h3>
+          </div>
+          <span id="duelBadge" class="px-2.5 py-1 rounded-full text-xs font-black bg-rose-500/20 text-rose-500 dark:text-rose-300">
+            10 ⭐
+          </span>
+        </div>
+
+        <p class="text-xs text-stone-600 dark:text-neutral-400 leading-relaxed">
+          Do‘stingiz yoki juftingiz ismini yozing — mashhur kinodagi <b>duel yoki juftlik</b> qahramonlariga moslab Story afishasi yasab beramiz!
+        </p>
+
+        <!-- Duel Type Selector -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="duelType_boy_girl" onclick="setDuelType('boy_girl')"
+            class="py-2.5 px-1 rounded-xl font-bold text-[11px] border transition bg-gradient-to-r from-amber-500 to-rose-600 text-white border-transparent shadow-sm">
+            ❤️ Yigit + Qiz
+          </button>
+          <button type="button" id="duelType_boy_boy" onclick="setDuelType('boy_boy')"
+            class="py-2.5 px-1 rounded-xl font-bold text-[11px] border transition bg-stone-100 dark:bg-neutral-800 border-stone-200 dark:border-neutral-700 text-stone-600 dark:text-neutral-300">
+            👬 Yigit + Yigit
+          </button>
+          <button type="button" id="duelType_girl_girl" onclick="setDuelType('girl_girl')"
+            class="py-2.5 px-1 rounded-xl font-bold text-[11px] border transition bg-stone-100 dark:bg-neutral-800 border-stone-200 dark:border-neutral-700 text-stone-600 dark:text-neutral-300">
+            👯‍♀️ Qiz + Qiz
+          </button>
+        </div>
+
+        <input id="duelPartnerInput" type="text" maxlength="50" placeholder="Ikkinchi inson ismi (masalan: Malika yoki Jasur)"
+          class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-neutral-800 border border-stone-200 dark:border-neutral-700 focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm font-semibold" />
+
+        <button id="duelActionBtn" onclick="handleDuelAction()"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <span id="duelActionBtnText">⚔️ Duelni ochish — 10 ⭐</span>
+        </button>
+      </div>
     </section>
 
     <!-- SCREEN 4: FRIEND QUIZ (INSTAGRAM STORIES STYLE) -->
@@ -345,6 +386,55 @@
       </div>
     </section>
 
+    <!-- SCREEN 7: KINO DUEL RESULT + STORY CARD -->
+    <section id="screen-duel" class="hidden space-y-4 animate-fade-slide">
+      <div class="rounded-3xl overflow-hidden bg-gradient-to-b from-neutral-900 via-rose-950/40 to-black text-white border border-rose-500/40 shadow-2xl">
+        <div class="h-2.5 w-full film-strip bg-black"></div>
+        <div class="p-6 text-center">
+          <div class="flex items-center justify-between mb-4">
+            <span id="duelResEmoji" class="text-2xl">⚔️</span>
+            <span id="duelResMovie" class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Kino nomi</span>
+            <span id="duelResPercent" class="px-2.5 py-1 rounded-full bg-rose-500/25 text-rose-300 font-black text-xs border border-rose-500/40">92%</span>
+          </div>
+
+          <div class="grid grid-cols-5 items-center gap-2 my-4">
+            <div class="col-span-2 p-3 rounded-2xl bg-white/5 border border-white/10">
+              <div id="duelP1Name" class="text-xs font-bold text-stone-400 truncate">1-odam</div>
+              <div id="duelRole1" class="text-base font-black text-amber-300 leading-tight mt-1">Qahramon 1</div>
+            </div>
+            <div class="col-span-1 text-xl font-black text-rose-400">VS</div>
+            <div class="col-span-2 p-3 rounded-2xl bg-white/5 border border-white/10">
+              <div id="duelP2Name" class="text-xs font-bold text-stone-400 truncate">2-odam</div>
+              <div id="duelRole2" class="text-base font-black text-amber-300 leading-tight mt-1">Qahramon 2</div>
+            </div>
+          </div>
+
+          <p id="duelResVerdict" class="text-sm leading-relaxed text-stone-200 bg-white/5 rounded-2xl p-4 border border-white/10 text-left">
+            Tahlil...
+          </p>
+        </div>
+        <div class="h-2.5 w-full film-strip bg-black"></div>
+      </div>
+
+      <div class="rounded-3xl p-5 bg-white dark:bg-neutral-900 border border-stone-200 dark:border-neutral-800 shadow-xl space-y-3">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-stone-500 dark:text-neutral-400">
+          Story uchun Duel Afisha
+        </p>
+        <div class="flex justify-center">
+          <canvas id="duelCanvas" width="1080" height="1920"
+            class="w-52 rounded-2xl shadow-xl border border-stone-200 dark:border-neutral-700"></canvas>
+        </div>
+        <button onclick="downloadDuelImage()"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <span>📥</span> Duel afishasini yuklab olish
+        </button>
+        <button onclick="showDashboard()"
+          class="w-full py-3 rounded-2xl bg-stone-100 dark:bg-neutral-800 text-stone-700 dark:text-neutral-300 font-bold text-sm active:scale-[0.98] transition">
+          ← Bosh sahifaga qaytish
+        </button>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -365,6 +455,7 @@
       answers: new Array(7).fill(null),
       aiResult: null,
       avatarUrl: tg?.initDataUnsafe?.user?.photo_url || null,
+      duelType: 'boy_girl',
     };
 
     function haptic(type = 'light') {
@@ -400,7 +491,7 @@
 
     // --- HELPERS ---
     function showScreen(id) {
-      const screens = ['loading', 'onboarding', 'dashboard', 'quiz', 'thankyou', 'result'];
+      const screens = ['loading', 'onboarding', 'dashboard', 'quiz', 'thankyou', 'result', 'duel'];
       screens.forEach(s => {
         document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== id);
       });
@@ -576,6 +667,205 @@
         analyzeText.textContent = 'Kino Afishamni ko‘rish';
         hint.textContent = `Afishani ochish uchun yana ${left} ta do‘sting ovoz berishi kerak.`;
       }
+
+      updateDuelButtonState();
+    }
+
+    // --- KINO DUEL / JUFTLIK (10 STARS) ---
+    function setDuelType(type) {
+      haptic('light');
+      state.duelType = type;
+      const activeCls = 'py-2.5 px-1 rounded-xl font-bold text-[11px] border transition bg-gradient-to-r from-amber-500 to-rose-600 text-white border-transparent shadow-sm';
+      const idleCls = 'py-2.5 px-1 rounded-xl font-bold text-[11px] border transition bg-stone-100 dark:bg-neutral-800 border-stone-200 dark:border-neutral-700 text-stone-600 dark:text-neutral-300';
+      ['boy_girl', 'boy_boy', 'girl_girl'].forEach(t => {
+        document.getElementById(`duelType_${t}`).className = t === type ? activeCls : idleCls;
+      });
+    }
+
+    function updateDuelButtonState() {
+      const p = state.profile;
+      if (!p) return;
+      const btnText = document.getElementById('duelActionBtnText');
+      const badge = document.getElementById('duelBadge');
+      const price = p.duel_stars_price || 10;
+      if (p.duel_unlocked) {
+        btnText.textContent = '⚔️ Duelni ochish (Ochiq ✓)';
+        badge.textContent = 'OCHIQ ✓';
+      } else {
+        btnText.textContent = `⚔️ Duelni ochish — ${price} ⭐`;
+        badge.textContent = `${price} ⭐`;
+      }
+    }
+
+    async function handleDuelAction() {
+      const partnerName = document.getElementById('duelPartnerInput').value.trim();
+      if (!partnerName) {
+        showToast('Ikkinchi inson ismini yozing! ✍️');
+        return;
+      }
+      haptic('medium');
+
+      if (state.profile?.duel_unlocked) {
+        await runDuelGeneration(partnerName);
+        return;
+      }
+
+      const btn = document.getElementById('duelActionBtn');
+      const btnText = document.getElementById('duelActionBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'To‘lov oynasi ochilmoqda...';
+
+      try {
+        const { invoice_url } = await apiFetch('/api/duel/invoice', { method: 'POST' });
+        if (tg?.openInvoice) {
+          tg.openInvoice(invoice_url, async (status) => {
+            if (status === 'paid') {
+              showToast('To‘lov qabul qilindi! Duel ochilmoqda... ⚔️');
+              await runDuelGeneration(partnerName);
+            } else {
+              btn.disabled = false;
+              updateDuelButtonState();
+              if (status === 'cancelled') showToast('To‘lov bekor qilindi.');
+            }
+          });
+        } else {
+          window.open(invoice_url, '_blank');
+          btn.disabled = false;
+          updateDuelButtonState();
+        }
+      } catch (err) {
+        showToast(err.message);
+        btn.disabled = false;
+        updateDuelButtonState();
+      }
+    }
+
+    async function runDuelGeneration(partnerName) {
+      const btn = document.getElementById('duelActionBtn');
+      const btnText = document.getElementById('duelActionBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'Kino dueli tuzilmoqda... ⚔️';
+
+      try {
+        const res = await apiFetch('/api/duel/generate', {
+          method: 'POST',
+          body: JSON.stringify({
+            partner_name: partnerName,
+            duel_type: state.duelType,
+          }),
+        });
+        renderDuelResult(res);
+        showScreen('duel');
+        haptic('success');
+        launchConfetti();
+        state.profile = await apiFetch('/api/me');
+        updateDuelButtonState();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        updateDuelButtonState();
+      }
+    }
+
+    function renderDuelResult(res) {
+      document.getElementById('duelResEmoji').textContent = res.emoji || '⚔️';
+      document.getElementById('duelResMovie').textContent = `«${res.movie_title}»`;
+      document.getElementById('duelResPercent').textContent = `${res.match_percent}%`;
+      document.getElementById('duelP1Name').textContent = res.person1_name;
+      document.getElementById('duelP2Name').textContent = res.person2_name;
+      document.getElementById('duelRole1').textContent = res.role_1;
+      document.getElementById('duelRole2').textContent = res.role_2;
+      document.getElementById('duelResVerdict').textContent = res.verdict;
+      drawDuelCanvas(res);
+    }
+
+    function drawDuelCanvas(res) {
+      const canvas = document.getElementById('duelCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#14080e');
+      grad.addColorStop(0.5, '#2b0b18');
+      grad.addColorStop(1, '#09090b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(70, 70, W - 140, H - 140, 36);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '800 34px Inter, system-ui, sans-serif';
+      ctx.fillText('⚔️  KINOHERO DUEL PREMIERE  ⚔️', W / 2, 180);
+
+      ctx.fillStyle = '#fda4af';
+      ctx.font = '700 40px Inter, system-ui, sans-serif';
+      ctx.fillText(`«${res.movie_title}»`, W / 2, 260);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.roundRect(105, 360, 390, 420, 32);
+      ctx.fill();
+      ctx.fillStyle = '#a8a29e';
+      ctx.font = '700 32px Inter, system-ui, sans-serif';
+      ctx.fillText(res.person1_name.toUpperCase(), 300, 440);
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '900 46px Inter, system-ui, sans-serif';
+      wrapText(ctx, res.role_1, 300, 560, 340, 56);
+
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.arc(W / 2, 570, 62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 42px Inter, system-ui, sans-serif';
+      ctx.fillText('VS', W / 2, 585);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.roundRect(585, 360, 390, 420, 32);
+      ctx.fill();
+      ctx.fillStyle = '#a8a29e';
+      ctx.font = '700 32px Inter, system-ui, sans-serif';
+      ctx.fillText(res.person2_name.toUpperCase(), 780, 440);
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '900 46px Inter, system-ui, sans-serif';
+      wrapText(ctx, res.role_2, 780, 560, 340, 56);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 64px Inter, system-ui, sans-serif';
+      ctx.fillText(`${res.emoji || '⚔️'} ${res.match_percent}% MOSLIK`, W / 2, 920);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.beginPath();
+      ctx.roundRect(105, 1000, W - 210, 520, 36);
+      ctx.fill();
+
+      ctx.fillStyle = '#f5f5f4';
+      ctx.font = '500 40px Inter, system-ui, sans-serif';
+      wrapText(ctx, res.verdict, W / 2, 1110, W - 290, 58);
+
+      ctx.fillStyle = '#d6d3d1';
+      ctx.font = '700 36px Inter, system-ui, sans-serif';
+      ctx.fillText(`O‘z duelingni och → @${state.botUsername}`, W / 2, 1770);
+    }
+
+    function downloadDuelImage() {
+      haptic('medium');
+      const canvas = document.getElementById('duelCanvas');
+      const link = document.createElement('a');
+      link.download = 'kinohero-duel.png';
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Duel afishasi yuklab olindi! 📥');
     }
 
     function showDashboard() {

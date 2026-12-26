@@ -69,8 +69,8 @@ class AIResult(Base):
     user: Mapped["User"] = relationship(back_populates="ai_result")
 
 
-class PhotoPurchase(Base):
-    __tablename__ = "photo_purchases"
+class DuelPurchase(Base):
+    __tablename__ = "duel_purchases"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     telegram_id: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
