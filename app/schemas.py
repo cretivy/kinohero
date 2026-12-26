@@ -5,11 +5,13 @@ class SubmitQuizRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
     gender: str = Field(..., pattern="^(boy|girl)$")
     answers: list[int] = Field(..., min_length=7, max_length=7)
+    question_ids: list[int] | None = None
     inviter_telegram_id: int | None = None
 
 
 class DuelItemResponse(BaseModel):
     id: int
+    duel_key: str | None = None
     role_1: str
     role_2: str
     movie_title: str
@@ -17,7 +19,7 @@ class DuelItemResponse(BaseModel):
     emoji: str
     verdict: str
     is_revealed: bool
-    friend_name: str | None = None  # Only shown when is_revealed == True
+    friend_name: str | None = None
 
 
 class InviterDuelResponse(BaseModel):
@@ -25,6 +27,7 @@ class InviterDuelResponse(BaseModel):
     unlocked: bool
     required_invites: int
     current_invites: int
+    duel_key: str | None = None
     role_1: str | None = None
     role_2: str | None = None
     movie_title: str | None = None

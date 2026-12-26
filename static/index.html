@@ -514,6 +514,7 @@
             name: state.playerName,
             gender: state.selectedGender,
             answers: state.answers,
+            question_ids: state.questions.map(q => q.id),
             inviter_telegram_id: state.inviterId,
           }),
         });
@@ -641,6 +642,7 @@
           `;
 
         card.innerHTML = `
+          ${d.duel_key ? `<img src="/static/duels/${d.duel_key}.jpg" onerror="this.style.display='none'" class="w-full h-36 object-cover rounded-xl mb-1" alt="${d.movie_title}" />` : ''}
           <div class="flex items-center justify-between text-xs">
             ${friendLabel}
             <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black">

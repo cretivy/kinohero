@@ -1,3 +1,4 @@
+import random
 from aiogram.types import LabeledPrice
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
@@ -6,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai_service import generate_duel_match
 from app.config import settings
 from app.database import get_db
+from app.duels_catalog import find_duel_key
 from app.models import DuelMatch, PlayerProfile, RevealPurchase
 from app.questions import QUESTIONS
 from app.schemas import (
@@ -61,6 +63,7 @@ async def _build_dashboard(db: AsyncSession, player: PlayerProfile) -> PlayerDas
             duels_list.append(
                 DuelItemResponse(
                     id=d.id,
+                    duel_key=find_duel_key(d.duel_type, d.movie_title, d.role_1, d.role_2),
                     role_1=d.role_1,
                     role_2=d.role_2,
                     movie_title=d.movie_title,
@@ -93,6 +96,7 @@ async def _build_dashboard(db: AsyncSession, player: PlayerProfile) -> PlayerDas
                 unlocked=unlocked,
                 required_invites=settings.min_friends_for_inviter_duel,
                 current_invites=invites_count,
+                duel_key=find_duel_key(match.duel_type, match.movie_title, match.role_1, match.role_2) if unlocked else None,
                 role_1=match.role_1 if unlocked else None,
                 role_2=match.role_2 if unlocked else None,
                 movie_title=match.movie_title if unlocked else None,
@@ -119,13 +123,15 @@ async def _build_dashboard(db: AsyncSession, player: PlayerProfile) -> PlayerDas
 
 @router.get("/bootstrap")
 async def bootstrap():
+    # Har safar 25 ta savoldan tasodifiy 7 tasini tanlab beramiz!
+    selected_questions = random.sample(QUESTIONS, k=min(7, len(QUESTIONS)))
     return {
         "bot_username": settings.bot_username,
         "min_friends_to_unlock_duels": settings.min_friends_to_unlock_duels,
         "min_friends_for_inviter_duel": settings.min_friends_for_inviter_duel,
         "reveal_stars_price": settings.reveal_stars_price,
         "reveal_invites_required": settings.reveal_invites_required,
-        "questions": QUESTIONS,
+        "questions": selected_questions,
     }
 
 
@@ -155,6 +161,11 @@ async def submit_quiz(
     if any(ans < 0 or ans > 3 for ans in payload.answers):
         raise HTTPException(status_code=400, detail="Noto‘g‘ri javob varianti.")
 
+    stored_answers: dict = {
+        "q_ids": payload.question_ids or [q["id"] for q in QUESTIONS[:7]],
+        "ans": payload.answers,
+    }
+
     player = (
         await db.execute(select(PlayerProfile).where(PlayerProfile.telegram_id == tg_user.id))
     ).scalar_one_or_none()
@@ -167,7 +178,7 @@ async def submit_quiz(
         player.name = clean_name
         player.username = tg_user.username
         player.gender = payload.gender
-        player.answers = payload.answers
+        player.answers = stored_answers
         if player.inviter_telegram_id is None and inviter_id:
             player.inviter_telegram_id = inviter_id
     else:
@@ -176,7 +187,7 @@ async def submit_quiz(
             name=clean_name,
             username=tg_user.username,
             gender=payload.gender,
-            answers=payload.answers,
+            answers=stored_answers,
             inviter_telegram_id=inviter_id,
         )
         db.add(player)
@@ -184,7 +195,6 @@ async def submit_quiz(
     await db.commit()
     await db.refresh(player)
 
-    # Agar taklif qilgan odam (masalan Akobir) bo'lsa, avtomatik duel yaratamiz!
     if player.inviter_telegram_id:
         inviter = (
             await db.execute(
@@ -203,10 +213,8 @@ async def submit_quiz(
             if not existing_duel:
                 try:
                     duel_data = await generate_duel_match(
-                        inviter.name,
                         inviter.gender,
                         inviter.answers,
-                        player.name,
                         player.gender,
                         player.answers,
                     )
@@ -217,7 +225,7 @@ async def submit_quiz(
                         "role_2": "Jerri",
                         "movie_title": "Tom va Jerri",
                         "match_percent": 90,
-                        "emoji": "⚔️",
+                        "emoji": "🐱",
                         "verdict": "Siz va do‘stingiz birlashsangiz haqiqiy kino tomoshasiga aylanadi!",
                     }
 
@@ -239,7 +247,6 @@ async def submit_quiz(
                 )
                 await db.commit()
 
-                # Akobirga xabar yuborish
                 bot = getattr(request.app.state, "bot", None)
                 if bot is not None:
                     try:
