@@ -114,6 +114,7 @@ async def get_my_profile(
     photo_unlocked = (
         votes_count >= settings.photo_free_votes_required
         or credit is not None
+        or tg_user.id in settings.vip_free_telegram_ids
         or settings.dev_mode
     )
 
@@ -167,6 +168,7 @@ async def register_or_update_me(
     photo_unlocked = (
         votes_count >= settings.photo_free_votes_required
         or credit is not None
+        or tg_user.id in settings.vip_free_telegram_ids
         or settings.dev_mode
     )
 
@@ -387,7 +389,10 @@ async def generate_photo_with_hero(
     votes_count = await _get_votes_count(db, user.id)
     credit = await _has_unused_photo_credit(db, tg_user.id)
 
-    is_free_by_votes = votes_count >= settings.photo_free_votes_required
+    is_free_by_votes = (
+        votes_count >= settings.photo_free_votes_required
+        or tg_user.id in settings.vip_free_telegram_ids
+    )
     if not is_free_by_votes and credit is None and not settings.dev_mode:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
